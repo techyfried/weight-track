@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>WeightTracker</title>
+<meta name="theme-color" content="#2563EB" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="Track the weight you lift on every gym machine." />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="no-referrer" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="WeightTracker" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; manifest-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script>
+window.tailwind && (tailwind.config = { theme: { extend: {
+  fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'] },
+  colors: { primary: { DEFAULT: '#2563EB', 600: '#1D4ED8', 100: '#DBEAFE', 50: '#EFF6FF' } }
+} } });
+</script>
+<style>
+  :root { --primary:#2563EB; }
+  * { -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; background:#E8EAED; color:#1f2937; margin:0;
+         overflow-x:hidden; padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); -webkit-font-smoothing:antialiased; }
+  .min-h-screen { min-height:100vh; min-height:100dvh; }
+  button { font-family:inherit; cursor:pointer; }
+  button:focus-visible,a:focus-visible,.input:focus-visible { outline:3px solid rgba(37,99,235,.55); outline-offset:2px; }
+  svg.lucide { width:20px; height:20px; }
+  .topbar { position:sticky; top:0; z-index:30; background:rgba(255,255,255,.94); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+            border-bottom:2px solid var(--primary); padding-top:env(safe-area-inset-top); }
+  .card { background:#fff; border-radius:20px; box-shadow:0 1px 2px rgba(15,23,42,.05), 0 4px 14px rgba(15,23,42,.06); overflow:hidden; }
+  .card-in { animation:pop .35s cubic-bezier(.2,.8,.2,1) both; }
+  .fade-in { animation:fade .3s ease both; }
+  @keyframes pop { from { opacity:0; transform:translateY(12px) scale(.97);} to { opacity:1; transform:none;} }
+  @keyframes fade { from { opacity:0;} to { opacity:1;} }
+  .btn-primary,.btn-ghost,.btn-danger { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:52px; padding:0 20px;
+            border-radius:16px; border:0; font-weight:600; font-size:16px; transition:transform .12s, background .2s; -webkit-appearance:none; appearance:none; }
+  .btn-primary { background:var(--primary); color:#fff; box-shadow:0 6px 16px rgba(37,99,235,.28); }
+  .btn-primary:hover { background:#1D4ED8; }
+  .btn-ghost { background:#EFF6FF; color:var(--primary); }
+  .btn-danger { background:#FEF2F2; color:#DC2626; }
+  .btn-primary:active,.btn-ghost:active,.btn-danger:active { transform:scale(.97); }
+  .btn-primary:disabled,.btn-ghost:disabled,.btn-danger:disabled { opacity:.6; cursor:default; }
+  .icon-btn { width:44px; height:44px; border-radius:14px; border:0; display:inline-flex; align-items:center; justify-content:center; background:#F3F4F6; color:#374151; transition:transform .12s; flex-shrink:0; }
+  .icon-btn:active { transform:scale(.92); }
+  .plus-btn { width:48px; height:48px; border-radius:16px; background:var(--primary); color:#fff; border:0; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(37,99,235,.35); transition:transform .15s; }
+  .plus-btn:active { transform:scale(.92) rotate(90deg); }
+  .plus-btn svg { width:26px; height:26px; stroke-width:2.6; }
+  .input { width:100%; min-height:52px; border:1.5px solid #D1D5DB; border-radius:14px; padding:0 16px; font-size:16px; background:#fff; color:#111827; outline:none; transition:border-color .2s, box-shadow .2s; -webkit-appearance:none; appearance:none; box-sizing:border-box; }
+  .input:focus { border-color:var(--primary); box-shadow:0 0 0 4px rgba(37,99,235,.12); }
+  input[type=date].input { min-width:0; }
+  .lbl { display:block; font-size:13px; font-weight:600; color:#4B5563; margin-bottom:6px; }
+  .seg { display:inline-flex; background:#E5E7EB; border-radius:14px; padding:4px; gap:4px; }
+  .seg button { border:0; background:transparent; padding:0 16px; min-height:44px; border-radius:11px; font-weight:600; font-size:15px; color:#4B5563; transition:all .2s; }
+  .seg button.on { background:#fff; color:var(--primary); box-shadow:0 1px 4px rgba(0,0,0,.12); }
+  .chip { display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:700; padding:5px 10px; border-radius:999px; }
+  .chip svg { width:16px; height:16px; }
+  .chip.up { background:#DCFCE7; color:#15803D; } .chip.down { background:#FEE2E2; color:#B91C1C; } .chip.flat { background:#F3F4F6; color:#6B7280; }
+  .nav { position:fixed; left:0; right:0; bottom:0; z-index:30; background:rgba(255,255,255,.96); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+         border-top:1px solid #E5E7EB; padding-bottom:env(safe-area-inset-bottom); padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); }
+  .nav a { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-decoration:none; transition:color .2s; }
+  .nav a.on { color:var(--primary); }
+  #sheetRoot { position:fixed; inset:0; z-index:50; display:none; }
+  #sheetRoot.active { display:block; }
+  #sheetRoot .backdrop { position:absolute; inset:0; background:rgba(15,23,42,.45); opacity:0; transition:opacity .25s; }
+  #sheetRoot.open .backdrop { opacity:1; }
+  #sheetRoot .sheet { position:absolute; left:0; right:0; bottom:0; max-width:560px; margin:0 auto; max-height:92vh; max-height:92dvh; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; background:#fff; outline:none;
+        border-radius:26px 26px 0 0; padding:22px 20px calc(22px + env(safe-area-inset-bottom)); transform:translateY(100%); transition:transform .32s cubic-bezier(.2,.8,.2,1); }
+  #sheetRoot.open .sheet { transform:none; }
+  .preview { position:relative; border-radius:18px; overflow:hidden; background:#F3F4F6; border:2px dashed #CBD5E1; min-height:120px; display:flex; align-items:center; justify-content:center; text-align:center; color:#6B7280; font-size:14px; }
+  .preview.has { border:0; }
+  .preview.err { border-color:#EF4444; color:#EF4444; }
+  .preview img { width:100%; max-height:260px; object-fit:cover; display:block; }
+  .noimg { width:100%; aspect-ratio:4/3; background:#F3F4F6; display:flex; align-items:center; justify-content:center; color:#9CA3AF; font-size:14px; }
+  #toast { position:fixed; left:50%; top:calc(14px + env(safe-area-inset-top)); transform:translate(-50%,-30px); opacity:0; z-index:60; pointer-events:none; transition:all .3s; max-width:92vw; }
+  #toast.show { opacity:1; transform:translate(-50%,0); }
+  .spin { width:20px; height:20px; border:3px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:sp .7s linear infinite; display:inline-block; }
+  .btn-ghost .spin,.btn-danger .spin { border-color:rgba(0,0,0,.15); border-top-color:currentColor; }
+  @keyframes sp { to { transform:rotate(360deg);} }
+  @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
+</style>
+</head>
+<body>
+<noscript><p style="padding:24px;font-family:sans-serif">WeightTracker needs JavaScript. Please enable it and reload.</p></noscript>
+<div id="app" aria-live="polite"></div>
+<div id="sheetRoot"></div>
+<div id="toast" role="status" aria-live="polite"><div id="toastInner" class="px-4 py-3 rounded-2xl bg-gray-900 text-white text-sm font-medium shadow-xl"></div></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+import {
+  getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider, deleteUser
+} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+import {
+  getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch
+} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+window.__wtReady = true;
+
+/* ============ CONFIG (public web config; protect data with Firestore rules) ============ */
+const firebaseConfig = {
+  apiKey: "AIzaSyACWgCWKocWuidkF9J_TSO717rkPDYSq1c",
+  authDomain: "weight-track-9955f.firebaseapp.com",
+  projectId: "weight-track-9955f",
+  storageBucket: "weight-track-9955f.firebasestorage.app",
+  messagingSenderId: "634146959196",
+  appId: "1:634146959196:web:ebd96625d49c37cae8db99"
+};
+/* ========================================================================================= */
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+
+const KG_PER_LB = 0.45359237;
+const USERNAME_RE = /^[a-zA-Z0-9_.-]{3,20}$/;
+const MIN_PW = 8;
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+};
+const validUnit = u => (u === 'kg' || u === 'lbs') ? u : null;
+
+const S = {
+  user: null, authReady: false, err: false, profile: null, machines: [], entries: [],
+  got: { m: false, e: false }, chart: null,
+  unit: validUnit(store.get('wt_unit')) || 'kg',
+  lastUnit: validUnit(store.get('wt_last_unit'))
+};
+let authMode = 'login';
+let unsubs = [];
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"'`]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;' }[c]));
+const icons = () => { try { window.lucide && lucide.createIcons(); } catch {} };
+const round1 = n => Math.round(n * 10) / 10;
+const num = n => String(round1(n));
+const conv = (w, from, to) => from === to ? Number(w) : (from === 'kg' ? Number(w) / KG_PER_LB : Number(w) * KG_PER_LB);
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const fmtDate = (iso, year) => {
+  const d = new Date(iso + 'T00:00:00');
+  if (isNaN(d)) return esc(iso);
+  const showY = year || d.getFullYear() !== new Date().getFullYear();
+  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', ...(showY ? { year: 'numeric' } : {}) });
+};
+const mkEmail = u => `${u.toLowerCase()}@users.weighttracker.app`;
+const loginName = () => S.user?.email?.split('@')[0] || 'user';
+const displayName = () => S.profile?.displayName || loginName();
+const initial = () => (Array.from(displayName())[0] || '?').toUpperCase();
+const loaded = () => S.got.m && S.got.e;
+const safePhoto = p => (typeof p === 'string' && p.startsWith('data:image/jpeg;base64,')) ? p : '';
+const imgTag = (m, cls) => safePhoto(m.photo)
+  ? `<img src="${safePhoto(m.photo)}" alt="${esc(m.name)}" class="${cls}" loading="lazy" decoding="async" />`
+  : `<div class="noimg">No photo</div>`;
+
+let toastTimer;
+function toast(msg, isErr) {
+  const t = $('#toast'), inner = $('#toastInner');
+  inner.textContent = msg; inner.style.background = isErr ? '#B91C1C' : '#111827';
+  t.classList.add('show'); clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+function setBusy(btn, on) {
+  if (!btn) return;
+  if (on) { if (btn.dataset.t === undefined) btn.dataset.t = btn.innerHTML; btn.innerHTML = '<span class="spin"></span>'; btn.disabled = true; }
+  else { if (btn.dataset.t !== undefined) { btn.innerHTML = btn.dataset.t; delete btn.dataset.t; } btn.disabled = false; icons(); }
+}
+
+/* ---------- PWA (icon + manifest generated in-page) ---------- */
+(function setupPWA() {
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const x = c.getContext('2d');
+    x.fillStyle = '#2563EB'; x.fillRect(0, 0, 512, 512);
+    x.fillStyle = '#fff'; x.font = '800 230px Inter, -apple-system, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('WT', 256, 280);
+    const icon = c.toDataURL('image/png');
+    const add = (rel, href) => { const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l); };
+    add('apple-touch-icon', icon); add('icon', icon);
+    const manifest = { name: 'WeightTracker', short_name: 'WeightTracker', display: 'standalone', background_color: '#E8EAED', theme_color: '#2563EB',
+      start_url: location.origin + location.pathname, icons: [{ src: icon, sizes: '512x512', type: 'image/png', purpose: 'any' }] };
+    add('manifest', URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' })));
+  } catch (e) { console.warn('PWA setup skipped', e); }
+})();
+
+/* ---------- sheets ---------- */
+let lastFocus = null;
+function openSheet(html, onMount) {
+  const root = $('#sheetRoot');
+  if (!root.classList.contains('active')) lastFocus = document.activeElement;
+  root.innerHTML = `<div class="backdrop" data-close></div><div class="sheet" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`;
+  root.classList.add('active');
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('open')));
+  root.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeSheet()));
+  document.body.style.overflow = 'hidden';
+  icons();
+  const sh = root.querySelector('.sheet');
+  sh.focus({ preventScroll: true });
+  onMount && onMount(sh);
+}
+function closeSheet() {
+  const root = $('#sheetRoot');
+  if (!root.classList.contains('active')) return;
+  root.classList.remove('open'); document.body.style.overflow = '';
+  setTimeout(() => {
+    if (!root.classList.contains('open')) {
+      root.classList.remove('active'); root.innerHTML = '';
+      try { lastFocus && lastFocus.isConnected && lastFocus.focus({ preventScroll: true }); } catch {}
+    }
+  }, 300);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sheetRoot').classList.contains('active')) closeSheet(); });
+
+function confirmSheet({ title, text, label, onConfirm, password }) {
+  openSheet(`
+    <div class="text-center">
+      <div class="mx-auto w-14 h-14 rounded-full bg-red-50 text-red-600 flex items-center justify-center mb-3"><i data-lucide="trash-2"></i></div>
+      <h2 class="text-xl font-bold">${esc(title)}</h2>
+      <p class="text-gray-500 mt-1 text-sm">${esc(text)}</p>
+      ${password ? `<input id="cfPw" type="password" class="input mt-4" placeholder="Your password" autocomplete="current-password" />` : ''}
+      <div class="grid grid-cols-2 gap-3 mt-6">
+        <button data-close class="btn-ghost">Cancel</button>
+        <button id="cfOk" class="btn-danger">${esc(label)}</button>
+      </div>
+    </div>`, sh => {
+    $('#cfOk', sh).onclick = async e => {
+      const b = e.currentTarget, pw = password ? $('#cfPw', sh).value : null;
+      if (password && !pw) { toast('Enter your password', true); return; }
+      setBusy(b, true);
+      try { await onConfirm(pw); closeSheet(); } catch (err) { console.error(err); toast(authMsg(err), true); setBusy(b, false); }
+    };
+  });
+}
+
+/* ---------- Firestore refs + live listeners ---------- */
+const uid = () => S.user.uid;
+const machinesCol = () => collection(db, 'users', uid(), 'machines');
+const entriesCol = () => collection(db, 'users', uid(), 'entries');
+const profileDoc = () => doc(db, 'users', uid());
+
+function softRender() {
+  const a = document.activeElement;
+  if (a && app.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; // don't wipe what you're typing
+  render();
+}
+function listenErr(err) {
+  console.error(err);
+  S.err = true;
+  toast(err.code === 'permission-denied' ? 'Permission denied. Check your Firestore rules.' : (err.message || 'Sync error'), true);
+  render();
+}
+function attach(id) {
+  detach(); S.err = false;
+  unsubs.push(onSnapshot(doc(db, 'users', id), snap => { S.profile = snap.exists() ? snap.data() : null; softRender(); }, listenErr));
+  unsubs.push(onSnapshot(collection(db, 'users', id, 'machines'), snap => {
+    S.machines = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.created || 0) - (a.created || 0));
+    S.got.m = true; softRender();
+  }, listenErr));
+  unsubs.push(onSnapshot(collection(db, 'users', id, 'entries'), snap => {
+    S.entries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    S.got.e = true; softRender();
+  }, listenErr));
+}
+function detach() { unsubs.forEach(u => { try { u(); } catch {} }); unsubs = []; S.got = { m: false, e: false }; }
+
+async function batchDelete(refs) {
+  for (let i = 0; i < refs.length; i += 400) {
+    const b = writeBatch(db);
+    refs.slice(i, i + 400).forEach(r => b.delete(r));
+    await b.commit();
+  }
+}
+
+const entriesFor = mid => S.entries.filter(e => e.machineId === mid)
+  .sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.created || 0) - (a.created || 0));
+const trend = list => list.length < 2 ? null : { delta: conv(list[0].weight, list[0].unit, S.unit) - conv(list[1].weight, list[1].unit, S.unit) };
+const showW = e => `${num(conv(e.weight, e.unit, S.unit))} ${S.unit}`;
+function chip(t) {
+  if (!t) return '';
+  const d = round1(t.delta);
+  if (d === 0) return `<span class="chip flat"><i data-lucide="minus"></i>No change</span>`;
+  return d > 0 ? `<span class="chip up"><i data-lucide="trending-up"></i>+${num(d)} ${S.unit}</span>`
+               : `<span class="chip down"><i data-lucide="trending-down"></i>${num(d)} ${S.unit}</span>`;
+}
+
+/* ---------- photo -> small JPEG data URL (re-encoding also strips EXIF/GPS metadata) ---------- */
+function loadImage(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Could not read that image. Try a JPEG or PNG.')); };
+    img.src = url;
+  });
+}
+async function photoToDataUrl(file) {
+  const img = await loadImage(file);
+  const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+  if (!w0 || !h0) throw new Error('Could not read that image.');
+  for (const [max, q] of [[1000, .75], [800, .65], [640, .55], [480, .5]]) {
+    const r = Math.min(1, max / Math.max(w0, h0));
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w0 * r)); c.height = Math.max(1, Math.round(h0 * r));
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    const url = c.toDataURL('image/jpeg', q);
+    if (url.startsWith('data:image/jpeg') && url.length < 700000) return url;
+  }
+  throw new Error('That photo is too large. Try another one.');
+}
+
+/* ---------- views ---------- */
+function navBar(active) {
+  return `<nav class="nav" aria-label="Main"><div class="max-w-3xl mx-auto flex">
+    <a href="#/" class="${active === 'home' ? 'on' : ''}" ${active === 'home' ? 'aria-current="page"' : ''}><i data-lucide="dumbbell"></i>Machines</a>
+    <a href="#/profile" class="${active === 'profile' ? 'on' : ''}" ${active === 'profile' ? 'aria-current="page"' : ''}><i data-lucide="user"></i>Profile</a>
+  </div></nav>`;
+}
+function unitSeg() {
+  return `<div class="seg" role="group" aria-label="Display unit"><button type="button" data-act="unit" data-unit="kg" aria-pressed="${S.unit === 'kg'}" class="${S.unit === 'kg' ? 'on' : ''}">kg</button><button type="button" data-act="unit" data-unit="lbs" aria-pressed="${S.unit === 'lbs'}" class="${S.unit === 'lbs' ? 'on' : ''}">lbs</button></div>`;
+}
+function authView() {
+  const login = authMode === 'login';
+  app.innerHTML = `
+  <main class="min-h-screen flex flex-col justify-center px-5 py-10 max-w-md mx-auto fade-in">
+    <h1 class="text-4xl font-extrabold text-center text-primary tracking-tight">WeightTracker</h1>
+    <p class="text-center text-gray-500 mt-2 mb-8">Track the weight you lift on every machine.</p>
+    <div class="card p-5">
+      <div class="seg w-full mb-5 flex">
+        <button type="button" data-act="auth-mode" data-mode="login" class="flex-1 ${login ? 'on' : ''}">Log in</button>
+        <button type="button" data-act="auth-mode" data-mode="signup" class="flex-1 ${!login ? 'on' : ''}">Create account</button>
+      </div>
+      <form id="authForm" data-mode="${authMode}" class="space-y-4" novalidate>
+        <div><label class="lbl" for="aUser">Username</label>
+          <input id="aUser" class="input" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" required maxlength="20"></div>
+        <div><label class="lbl" for="aPass">Password${login ? '' : ` <span class="font-normal text-gray-400">(min ${MIN_PW} characters)</span>`}</label>
+          <input id="aPass" type="password" class="input" autocomplete="${login ? 'current-password' : 'new-password'}" required></div>
+        <p id="authErr" class="text-sm text-red-600 hidden" role="alert"></p>
+        <button id="authBtn" class="btn-primary w-full">${login ? 'Log in' : 'Create account'}</button>
+      </form>
+    </div>
+    <p class="text-xs text-gray-500 text-center mt-4">No email needed. Your data is private to your account.</p>
+  </main>`;
+}
+function dashboardView() {
+  const cards = S.machines.map((m, i) => {
+    const list = entriesFor(m.id), last = list[0];
+    return `
+    <article class="card card-in" style="animation-delay:${Math.min(i, 8) * 40}ms">
+      <div class="relative">
+        <div data-act="open" data-id="${esc(m.id)}" style="cursor:pointer">${imgTag(m, 'w-full aspect-[4/3] object-cover block')}</div>
+        <button data-act="edit" data-id="${esc(m.id)}" class="icon-btn absolute top-3 right-3" style="background:rgba(255,255,255,.92)" aria-label="Edit ${esc(m.name)}"><i data-lucide="pencil"></i></button>
+      </div>
+      <div class="p-4">
+        <h3 class="text-lg font-bold truncate">${esc(m.name)}</h3>
+        <div class="flex items-end justify-between gap-2 mt-1 min-h-[52px]">
+          ${last ? `<div><div class="text-3xl font-extrabold text-primary leading-tight">${showW(last)}</div>
+                    <div class="text-sm text-gray-500">${last.reps ? esc(last.reps) + ' reps · ' : ''}${fmtDate(last.date)}</div></div>${chip(trend(list))}`
+                 : `<div class="text-gray-500 text-sm py-3">No weight logged yet</div>`}
+        </div>
+        <div class="grid grid-cols-2 gap-2 mt-3">
+          <button data-act="log" data-id="${esc(m.id)}" class="btn-primary"><i data-lucide="plus"></i>Log weight</button>
+          <button data-act="open" data-id="${esc(m.id)}" class="btn-ghost"><i data-lucide="history"></i>History</button>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+  app.innerHTML = `
+  <header class="topbar"><div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+    <h1 class="text-xl font-extrabold text-primary tracking-tight">WeightTracker</h1>
+    <div class="flex items-center gap-3">
+      <a href="#/profile" aria-label="Profile" class="w-11 h-11 rounded-full bg-primary-100 text-primary flex items-center justify-center font-bold text-base no-underline">${esc(initial())}</a>
+      <button data-act="add" class="plus-btn" aria-label="Add machine"><i data-lucide="plus"></i></button>
+    </div>
+  </div></header>
+  <main class="max-w-5xl mx-auto px-4 pt-5 pb-28 fade-in">
+    <div class="flex items-center justify-between mb-4 gap-3">
+      <div><h2 class="text-2xl font-bold">My machines</h2><p class="text-sm text-gray-500">${S.machines.length} machine${S.machines.length === 1 ? '' : 's'}</p></div>
+      ${unitSeg()}
+    </div>
+    ${S.machines.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${cards}</div>` : `
+      <div class="card p-8 text-center">
+        <h3 class="text-xl font-bold">Add your first machine</h3>
+        <p class="text-gray-500 mt-1 mb-5">Take a photo of a gym machine, then record the weight you use.</p>
+        <button data-act="add" class="btn-primary"><i data-lucide="plus"></i>Add machine</button>
+      </div>`}
+  </main>
+  ${navBar('home')}`;
+}
+function machineView(id) {
+  const m = S.machines.find(x => x.id === id);
+  if (!m) { location.replace('#/'); return; }
+  const list = entriesFor(id), last = list[0];
+  const rows = list.map((e, i) => {
+    const prev = list[i + 1];
+    let arrow = '';
+    if (prev) {
+      const d = round1(conv(e.weight, e.unit, S.unit) - conv(prev.weight, prev.unit, S.unit));
+      arrow = d > 0 ? `<span class="text-green-600"><i data-lucide="trending-up" style="width:16px;height:16px"></i></span>`
+            : d < 0 ? `<span class="text-red-600"><i data-lucide="trending-down" style="width:16px;height:16px"></i></span>`
+            : `<span class="text-gray-400"><i data-lucide="minus" style="width:16px;height:16px"></i></span>`;
+    }
+    return `
+    <div class="grid grid-cols-[1.1fr_1.3fr_.7fr_auto] items-center gap-2 py-3 border-t border-gray-100">
+      <div class="text-sm text-gray-600">${fmtDate(e.date, true)}</div>
+      <div><div class="font-bold flex items-center gap-1.5">${showW(e)} ${arrow}</div>
+        ${e.unit !== S.unit ? `<div class="text-xs text-gray-500">recorded ${num(e.weight)} ${esc(e.unit)}</div>` : ''}</div>
+      <div class="text-sm text-gray-600">${e.reps ? esc(e.reps) + ' reps' : '—'}</div>
+      <button data-act="edit-entry" data-id="${esc(e.id)}" data-m="${esc(id)}" class="icon-btn" aria-label="Edit entry"><i data-lucide="pencil"></i></button>
+    </div>`;
+  }).join('');
+  app.innerHTML = `
+  <header class="topbar"><div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+    <button data-act="back" class="icon-btn" aria-label="Back"><i data-lucide="chevron-left"></i></button>
+    <h1 class="text-lg font-bold truncate flex-1 text-center">${esc(m.name)}</h1>
+    <button data-act="edit" data-id="${esc(id)}" class="icon-btn" aria-label="Edit machine"><i data-lucide="pencil"></i></button>
+  </div></header>
+  <main class="max-w-3xl mx-auto px-4 pt-4 pb-28 space-y-4 fade-in">
+    <div class="card">${imgTag(m, 'w-full max-h-[340px] object-cover block')}</div>
+    <div class="card p-5">
+      <div class="flex items-start justify-between gap-3">
+        <div><div class="text-sm font-semibold text-gray-500">Latest weight</div>
+          ${last ? `<div class="text-4xl font-extrabold text-primary">${showW(last)}</div>
+                    <div class="text-sm text-gray-500 mt-0.5">${last.reps ? esc(last.reps) + ' reps · ' : ''}${fmtDate(last.date, true)}</div>`
+                 : `<div class="text-gray-500 mt-1">Nothing logged yet</div>`}</div>
+        <div class="flex flex-col items-end gap-2">${unitSeg()}${chip(trend(list))}</div>
+      </div>
+      <button data-act="log" data-id="${esc(id)}" class="btn-primary w-full mt-4"><i data-lucide="plus"></i>Log new weight</button>
+    </div>
+    <div class="card p-5">
+      <h2 class="font-bold text-lg mb-3">Progress</h2>
+      ${list.length >= 2 ? `<div class="relative h-60"><canvas id="chart" role="img" aria-label="Weight progress chart"></canvas></div>`
+        : `<p class="text-sm text-gray-500 py-6 text-center">Log at least two weights to see your progress graph.</p>`}
+    </div>
+    <div class="card px-5 pt-5 pb-2">
+      <h2 class="font-bold text-lg mb-2">History</h2>
+      ${list.length ? `<div class="grid grid-cols-[1.1fr_1.3fr_.7fr_auto] gap-2 text-xs font-semibold text-gray-500 uppercase pb-2"><div>Date</div><div>Weight</div><div>Reps</div><div style="width:44px"></div></div>${rows}`
+        : `<p class="text-sm text-gray-500 py-6 text-center">No entries yet.</p>`}
+    </div>
+  </main>
+  ${navBar('home')}`;
+  if (list.length >= 2) drawChart(list);
+}
+function drawChart(list) {
+  const cv = $('#chart'); if (!cv || !window.Chart) return;
+  const asc = [...list].reverse(), ctx = cv.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 240);
+  g.addColorStop(0, 'rgba(37,99,235,.28)'); g.addColorStop(1, 'rgba(37,99,235,0)');
+  S.chart = new Chart(ctx, {
+    type: 'line',
+    data: { labels: asc.map(e => fmtDate(e.date)),
+      datasets: [{ data: asc.map(e => round1(conv(e.weight, e.unit, S.unit))), borderColor: '#2563EB', backgroundColor: g, fill: true, tension: .3,
+        borderWidth: 3, pointRadius: 5, pointHoverRadius: 7, pointBackgroundColor: '#fff', pointBorderColor: '#2563EB', pointBorderWidth: 3 }] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { displayColors: false, padding: 10, cornerRadius: 10,
+        callbacks: { label: c => { const e = asc[c.dataIndex]; return `${c.parsed.y} ${S.unit}` + (e.reps ? ` × ${e.reps} reps` : ''); } } } },
+      scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 5 } },
+                y: { grace: '10%', title: { display: true, text: S.unit } } } }
+  });
+}
+function profileView() {
+  app.innerHTML = `
+  <header class="topbar"><div class="max-w-3xl mx-auto px-4 h-16 flex items-center">
+    <h1 class="text-xl font-extrabold text-primary tracking-tight">WeightTracker</h1></div></header>
+  <main class="max-w-3xl mx-auto px-4 pt-5 pb-28 space-y-4 fade-in">
+    <div class="card p-6 text-center">
+      <div class="mx-auto w-20 h-20 rounded-full bg-primary-100 text-primary flex items-center justify-center text-3xl font-extrabold">${esc(initial())}</div>
+      <h2 class="text-2xl font-bold mt-3 break-words">${esc(displayName())}</h2>
+      <p class="text-sm text-gray-500">Login username: <b>${esc(loginName())}</b></p>
+      <p class="text-sm text-gray-500">${S.machines.length} machine${S.machines.length === 1 ? '' : 's'} · ${S.entries.length} entr${S.entries.length === 1 ? 'y' : 'ies'}</p>
+    </div>
+    <form id="nameForm" class="card p-5 space-y-3">
+      <h3 class="font-bold">Display name</h3>
+      <input id="pName" class="input" aria-label="Display name" value="${esc(displayName())}" required maxlength="30" autocomplete="nickname" />
+      <button class="btn-primary w-full">Save name</button>
+    </form>
+    <form id="passForm" class="card p-5 space-y-3">
+      <h3 class="font-bold">Change password</h3>
+      <input id="pCur" type="password" class="input" placeholder="Current password" aria-label="Current password" autocomplete="current-password" required />
+      <input id="pPass" type="password" class="input" placeholder="New password (min ${MIN_PW} characters)" aria-label="New password" autocomplete="new-password" required />
+      <button class="btn-primary w-full">Update password</button>
+    </form>
+    <div class="card p-5 flex items-center justify-between gap-3"><div><h3 class="font-bold">Display unit</h3><p class="text-sm text-gray-500">Recorded values are never changed.</p></div>${unitSeg()}</div>
+    <div class="card p-5 space-y-3">
+      <div><h3 class="font-bold">Your data</h3><p class="text-sm text-gray-500">Only you can see your data. Export it or erase it anytime.</p></div>
+      <button data-act="export" class="btn-ghost w-full"><i data-lucide="download"></i>Export weights (CSV)</button>
+      <button data-act="delete-account" class="btn-danger w-full"><i data-lucide="trash-2"></i>Delete account &amp; all data</button>
+    </div>
+    <button data-act="logout" class="btn-danger w-full"><i data-lucide="log-out"></i>Log out</button>
+  </main>
+  ${navBar('profile')}`;
+}
+function errorView() {
+  app.innerHTML = `<div class="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center">
+    <p class="font-semibold text-gray-700">We couldn't load your data. Check your connection, or your Firestore rules.</p>
+    <button data-act="reload" class="btn-primary">Reload</button>
+    <button data-act="logout" class="btn-ghost">Log out</button></div>`;
+}
+function render() {
+  try {
+    if (S.chart) { S.chart.destroy(); S.chart = null; }
+    if (!S.authReady || (S.user && !loaded() && !S.err)) {
+      app.innerHTML = `<div class="min-h-screen flex items-center justify-center text-gray-500 font-semibold">Loading…</div>`; return;
+    }
+    if (!S.user) { authView(); icons(); return; }
+    if (S.err && !loaded()) { errorView(); icons(); return; }
+    const parts = (location.hash.slice(1) || '/').split('/').filter(Boolean);
+    if (parts[0] === 'machine' && parts[1]) machineView(decodeURIComponent(parts[1]));
+    else if (parts[0] === 'profile') profileView();
+    else dashboardView();
+    icons();
+  } catch (e) {
+    console.error(e);
+    app.innerHTML = `<div class="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center"><p class="font-semibold text-gray-700">Something went wrong.</p><button data-act="reload" class="btn-primary">Reload</button></div>`;
+  }
+}
+
+/* ---------- machine sheet (add / edit) ---------- */
+function machineSheet(machine) {
+  const editing = !!machine; let file = null, prevUrl = null;
+  openSheet(`
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-xl font-bold">${editing ? 'Edit machine' : 'Add machine'}</h2>
+      <button data-close class="icon-btn" aria-label="Close"><i data-lucide="x"></i></button>
+    </div>
+    <label class="lbl" for="mName">Machine name</label>
+    <input id="mName" class="input" maxlength="60" placeholder="e.g. Chest Press" value="${esc(machine?.name || '')}" />
+    <label class="lbl mt-4">Photo ${editing ? '' : '<span class="text-red-500">*</span>'}</label>
+    <div id="mPrev" class="preview ${editing && safePhoto(machine.photo) ? 'has' : ''}">${editing && safePhoto(machine.photo) ? `<img src="${safePhoto(machine.photo)}" alt="Machine photo">` : 'A photo is required.<br>Take one or choose from your library.'}</div>
+    <div class="grid grid-cols-2 gap-3 mt-3">
+      <button type="button" id="btnCam" class="btn-ghost"><i data-lucide="camera"></i>Take Photo</button>
+      <button type="button" id="btnLib" class="btn-ghost"><i data-lucide="image"></i>Library</button>
+    </div>
+    <input id="inCam" type="file" accept="image/*" capture="environment" hidden />
+    <input id="inLib" type="file" accept="image/*" hidden />
+    <button id="mSave" class="btn-primary w-full mt-5">${editing ? 'Save changes' : 'Add machine'}</button>
+    ${editing ? `<button id="mDel" class="btn-danger w-full mt-3"><i data-lucide="trash-2"></i>Delete machine</button>` : ''}
+  `, sh => {
+    const prev = $('#mPrev', sh);
+    const pick = inp => inp.addEventListener('change', () => {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      if (!f.type.startsWith('image/')) { toast('Please choose an image file', true); inp.value = ''; return; }
+      file = f;
+      if (prevUrl) URL.revokeObjectURL(prevUrl);
+      prevUrl = URL.createObjectURL(f);
+      prev.className = 'preview has'; prev.innerHTML = `<img src="${prevUrl}" alt="Preview">`;
+      inp.value = '';
+    });
+    pick($('#inCam', sh)); pick($('#inLib', sh));
+    $('#btnCam', sh).onclick = () => $('#inCam', sh).click();
+    $('#btnLib', sh).onclick = () => $('#inLib', sh).click();
+    const save = async () => {
+      const btn = $('#mSave', sh), name = $('#mName', sh).value.trim();
+      if (btn.disabled) return;
+      if (!name) { toast('Enter a machine name', true); $('#mName', sh).focus(); return; }
+      if (!editing && !file) { prev.classList.add('err'); toast('A photo is required', true); return; }
+      setBusy(btn, true);
+      try { await saveMachine(machine, name, file); closeSheet(); toast(editing ? 'Machine updated' : 'Machine added'); }
+      catch (err) { console.error(err); toast(err.message || 'Could not save', true); setBusy(btn, false); }
+    };
+    $('#mSave', sh).onclick = save;
+    $('#mName', sh).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
+    if (editing) $('#mDel', sh).onclick = () => confirmSheet({
+      title: 'Delete this machine?', text: 'The machine, its photo and all its weight history will be permanently deleted.', label: 'Delete',
+      onConfirm: async () => {
+        await batchDelete([
+          ...S.entries.filter(x => x.machineId === machine.id).map(x => doc(db, 'users', uid(), 'entries', x.id)),
+          doc(db, 'users', uid(), 'machines', machine.id)
+        ]);
+        if (location.hash.startsWith('#/machine')) location.hash = '#/';
+        toast('Machine deleted');
+      }
+    });
+  });
+}
+async function saveMachine(machine, name, file) {
+  const photo = file ? await photoToDataUrl(file) : null;
+  if (machine) {
+    const patch = { name }; if (photo) patch.photo = photo;
+    await updateDoc(doc(db, 'users', uid(), 'machines', machine.id), patch);
+  } else {
+    await addDoc(machinesCol(), { name, photo, created: Date.now() });
+  }
+}
+
+/* ---------- entry sheet (add / edit weight) ---------- */
+function entrySheet(machineId, entry) {
+  const m = S.machines.find(x => x.id === machineId); if (!m) return;
+  const editing = !!entry; let u = validUnit(entry?.unit) || S.lastUnit || S.unit;
+  openSheet(`
+    <div class="flex items-center justify-between mb-4">
+      <div><h2 class="text-xl font-bold">${editing ? 'Edit entry' : 'Log weight'}</h2><p class="text-sm text-gray-500">${esc(m.name)}</p></div>
+      <button data-close class="icon-btn" aria-label="Close"><i data-lucide="x"></i></button>
+    </div>
+    <div class="grid grid-cols-[1fr_auto] gap-3 items-end">
+      <div><label class="lbl" for="eW">Weight</label>
+        <input id="eW" class="input" style="font-size:24px;font-weight:700" type="number" inputmode="decimal" step="any" min="0" max="5000" placeholder="0" value="${editing ? esc(entry.weight) : ''}" /></div>
+      <div class="seg" id="eU"><button type="button" data-u="kg" class="${u === 'kg' ? 'on' : ''}">kg</button><button type="button" data-u="lbs" class="${u === 'lbs' ? 'on' : ''}">lbs</button></div>
+    </div>
+    <div class="grid grid-cols-2 gap-3 mt-4">
+      <div><label class="lbl" for="eR">Reps <span class="font-normal text-gray-400">(optional)</span></label>
+        <input id="eR" class="input" type="number" inputmode="numeric" step="1" min="1" max="1000" placeholder="—" value="${editing && entry.reps ? esc(entry.reps) : ''}" /></div>
+      <div><label class="lbl" for="eD">Date</label><input id="eD" class="input" type="date" max="${today()}" value="${editing ? esc(entry.date) : today()}" /></div>
+    </div>
+    <button id="eSave" class="btn-primary w-full mt-5">${editing ? 'Save changes' : 'Save weight'}</button>
+    ${editing ? `<button id="eDel" class="btn-danger w-full mt-3"><i data-lucide="trash-2"></i>Delete entry</button>` : ''}
+  `, sh => {
+    sh.querySelectorAll('#eU button').forEach(b => b.onclick = () => {
+      u = b.dataset.u; sh.querySelectorAll('#eU button').forEach(x => x.classList.toggle('on', x === b));
+    });
+    if (!editing) setTimeout(() => { const w = $('#eW', sh); w && w.focus(); }, 350);
+    $('#eSave', sh).onclick = async ev => {
+      const w = parseFloat($('#eW', sh).value), rs = $('#eR', sh).value.trim(), date = $('#eD', sh).value;
+      const reps = rs === '' ? null : Number(rs);
+      if (!isFinite(w) || w <= 0 || w > 5000) { toast('Enter a weight between 0 and 5000', true); return; }
+      if (reps !== null && !(Number.isInteger(reps) && reps >= 1 && reps <= 1000)) { toast('Reps must be a whole number 1–1000 (or leave empty)', true); return; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(new Date(date + 'T00:00:00'))) { toast('Choose a valid date', true); return; }
+      if (date > today()) { toast('Date can’t be in the future', true); return; }
+      const btn = ev.currentTarget; setBusy(btn, true);
+      try {
+        const payload = { weight: w, unit: u, reps, date };
+        if (editing) await updateDoc(doc(db, 'users', uid(), 'entries', entry.id), payload);
+        else await addDoc(entriesCol(), { machineId, ...payload, created: Date.now() });
+        S.lastUnit = u; store.set('wt_last_unit', u);
+        closeSheet(); toast(editing ? 'Entry updated' : 'Weight saved');
+      } catch (err) { console.error(err); toast(err.message || 'Could not save', true); setBusy(btn, false); }
+    };
+    if (editing) $('#eDel', sh).onclick = () => confirmSheet({
+      title: 'Delete this entry?', text: 'This weight record will be permanently deleted.', label: 'Delete',
+      onConfirm: async () => { await deleteDoc(doc(db, 'users', uid(), 'entries', entry.id)); toast('Entry deleted'); }
+    });
+  });
+}
+
+/* ---------- privacy: export + account deletion ---------- */
+function exportCsv() {
+  const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
+  const names = Object.fromEntries(S.machines.map(m => [m.id, m.name]));
+  const rows = [['Machine', 'Date', 'Weight', 'Unit', 'Reps']];
+  [...S.entries].sort((a, b) => String(a.date).localeCompare(String(b.date)))
+    .forEach(e => rows.push([names[e.machineId] || '(deleted machine)', e.date, e.weight, e.unit, e.reps ?? '']));
+  const blob = new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = `weighttracker-${today()}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+async function wipeAccount(password) {
+  const u = auth.currentUser;
+  await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, password));
+  await batchDelete([
+    ...S.entries.map(e => doc(db, 'users', u.uid, 'entries', e.id)),
+    ...S.machines.map(m => doc(db, 'users', u.uid, 'machines', m.id)),
+    doc(db, 'users', u.uid)
+  ]);
+  detach();
+  await deleteUser(u);
+  toast('Account deleted');
+}
+
+/* ---------- auth ---------- */
+function authMsg(ex) {
+  switch (ex && ex.code) {
+    case 'auth/email-already-in-use': return 'That username is already taken.';
+    case 'auth/invalid-credential': case 'auth/user-not-found': case 'auth/wrong-password': case 'auth/invalid-email': return 'Wrong username or password.';
+    case 'auth/weak-password': return `Password must be at least ${MIN_PW} characters.`;
+    case 'auth/too-many-requests': return 'Too many attempts. Wait a moment and try again.';
+    case 'auth/network-request-failed': return 'Network error. Check your connection.';
+    case 'auth/requires-recent-login': return 'Please log in again, then retry.';
+    case 'auth/operation-not-allowed': return 'Email/Password sign-in is not enabled in Firebase Authentication.';
+    case 'permission-denied': return 'Permission denied. Check your Firestore rules.';
+    default: return (ex && ex.message) || 'Something went wrong.';
+  }
+}
+async function handleAuth(form) {
+  const mode = form.dataset.mode, username = $('#aUser').value.trim(), password = $('#aPass').value;
+  const err = $('#authErr'), btn = $('#authBtn');
+  const fail = m => { err.textContent = m; err.classList.remove('hidden'); };
+  err.classList.add('hidden');
+  if (!USERNAME_RE.test(username)) return fail('Username: 3–20 characters (letters, numbers, . _ -).');
+  if (mode === 'signup' && password.length < MIN_PW) return fail(`Password must be at least ${MIN_PW} characters.`);
+  if (!password) return fail('Enter your password.');
+  setBusy(btn, true);
+  try {
+    const email = mkEmail(username);
+    if (mode === 'login') await signInWithEmailAndPassword(auth, email, password);
+    else {
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      await setDoc(doc(db, 'users', cred.user.uid), { username, displayName: username, created: Date.now() });
+    }
+  } catch (ex) { console.error(ex); fail(authMsg(ex)); setBusy(btn, false); }
+}
+
+onAuthStateChanged(auth, user => {
+  S.authReady = true;
+  if (user) {
+    const changed = S.user?.uid !== user.uid;
+    S.user = user;
+    if (changed) { S.profile = null; S.machines = []; S.entries = []; attach(user.uid); }
+  } else {
+    detach(); S.user = null; S.profile = null; S.machines = []; S.entries = []; S.err = false;
+    closeSheet();
+  }
+  render();
+}, e => { console.error(e); S.authReady = true; render(); });
+
+/* ---------- events ---------- */
+app.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const { act, id } = el.dataset;
+  if (act === 'auth-mode') { const u = $('#aUser')?.value || ''; authMode = el.dataset.mode; authView(); $('#aUser').value = u; }
+  else if (act === 'add') machineSheet();
+  else if (act === 'edit') { const m = S.machines.find(x => x.id === id); m && machineSheet(m); }
+  else if (act === 'open') location.hash = '#/machine/' + encodeURIComponent(id);
+  else if (act === 'log') entrySheet(id);
+  else if (act === 'back') location.hash = '#/';
+  else if (act === 'unit') { S.unit = validUnit(el.dataset.unit) || 'kg'; store.set('wt_unit', S.unit); render(); }
+  else if (act === 'edit-entry') { const en = S.entries.find(x => x.id === id); en && entrySheet(el.dataset.m, en); }
+  else if (act === 'export') { try { exportCsv(); } catch (ex) { toast('Could not export', true); } }
+  else if (act === 'reload') location.reload();
+  else if (act === 'delete-account') confirmSheet({
+    title: 'Delete your account?', label: 'Delete forever', password: true,
+    text: 'This permanently erases your account, machines, photos and all weight history. It cannot be undone. Enter your password to confirm.',
+    onConfirm: pw => wipeAccount(pw)
+  });
+  else if (act === 'logout') { try { await signOut(auth); } catch (ex) { toast(authMsg(ex), true); } location.hash = '#/'; }
+});
+
+app.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.id === 'authForm') handleAuth(f);
+  else if (f.id === 'nameForm') {
+    const name = $('#pName').value.trim(), btn = f.querySelector('button');
+    if (!name || name.length > 30) return toast('Name must be 1–30 characters', true);
+    setBusy(btn, true);
+    try { await setDoc(profileDoc(), { displayName: name }, { merge: true }); toast('Name updated'); }
+    catch (ex) { toast(authMsg(ex), true); }
+    setBusy(btn, false);
+  } else if (f.id === 'passForm') {
+    const cur = $('#pCur').value, p = $('#pPass').value, btn = f.querySelector('button');
+    if (p.length < MIN_PW) return toast(`New password must be at least ${MIN_PW} characters`, true);
+    setBusy(btn, true);
+    try {
+      await reauthenticateWithCredential(S.user, EmailAuthProvider.credential(S.user.email, cur));
+      await updatePassword(S.user, p);
+      $('#pCur').value = ''; $('#pPass').value = ''; toast('Password updated');
+    } catch (ex) { toast(authMsg(ex), true); }
+    setBusy(btn, false);
+  }
+});
+
+window.addEventListener('hashchange', () => { closeSheet(); window.scrollTo(0, 0); render(); });
+render();
+</script>
+<script>
+// Fallback if the Firebase module could not be downloaded (offline / blocked network)
+setTimeout(function () {
+  if (!window.__wtReady) document.getElementById('app').innerHTML =
+    '<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font-family:sans-serif">' +
+    '<p style="font-weight:600;color:#374151">WeightTracker couldn’t load. Check your connection and try again.</p>' +
+    '<button onclick="location.reload()" style="min-height:48px;padding:0 24px;border:0;border-radius:14px;background:#2563EB;color:#fff;font-size:16px;font-weight:600">Reload</button></div>';
+}, 15000);
+</script>
+</body>
+</html>
