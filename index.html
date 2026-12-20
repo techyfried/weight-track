@@ -432,7 +432,7 @@ function dashboardView() {
   const days = new Set(S.entries.filter(e => e.date >= wkIso).map(e => e.date)).size;
   app.innerHTML = `
   <header class="topbar"><div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-    <h1 class="text-xl font-extrabold text-primary tracking-tight">WeightTracker</h1>
+    <a href="#/" data-act="home" aria-label="WeightTracker – go to Machines" class="no-underline"><h1 class="text-xl font-extrabold text-primary tracking-tight">WeightTracker</h1></a>
     <div class="flex items-center gap-3">
       <a href="#/profile" aria-label="Profile" class="block no-underline">${avatar(44, 16)}</a>
       <button data-act="add" class="plus-btn" aria-label="Add machine"><i data-lucide="plus"></i></button>
@@ -471,7 +471,7 @@ function machineView(id) {
     }
     return `
     <div class="grid grid-cols-[1.1fr_1.3fr_.7fr_auto] items-center gap-2 py-3 border-t border-gray-100">
-      <div class="text-sm text-gray-600">${fmtDate(e.date, true)}</div>
+      <div class="text-sm text-gray-600">${fmtDate(e.date, true)}${e.note ? `<div class="text-xs text-gray-500 break-words">${esc(e.note)}</div>` : ''}</div>
       <div><div class="font-bold flex items-center gap-1.5">${showW(e)} ${arrow}${i === prIdx && list.length > 1 ? '<span class="chip up" style="padding:2px 8px;font-size:11px">PR</span>' : ''}</div>
         ${e.unit !== S.unit ? `<div class="text-xs text-gray-500">recorded ${num(e.weight)} ${esc(e.unit)}</div>` : ''}</div>
       <div class="text-sm text-gray-600">${e.reps ? esc(e.reps) + ' reps' : '—'}</div>
@@ -535,7 +535,7 @@ function drawChart(list) {
 function profileView() {
   app.innerHTML = `
   <header class="topbar"><div class="max-w-3xl mx-auto px-4 h-16 flex items-center">
-    <h1 class="text-xl font-extrabold text-primary tracking-tight">WeightTracker</h1></div></header>
+    <a href="#/" data-act="home" aria-label="WeightTracker – go to Machines" class="no-underline"><h1 class="text-xl font-extrabold text-primary tracking-tight">WeightTracker</h1></a></div></header>
   <main class="max-w-3xl mx-auto px-4 pt-5 pb-28 space-y-4 fade-in">
     <div class="card p-6 text-center">
       <div class="relative mx-auto" style="width:96px">${avatar(96, 38)}
@@ -681,6 +681,8 @@ function entrySheet(machineId, entry) {
         <input id="eR" class="input" type="number" inputmode="numeric" step="1" min="1" max="1000" placeholder="—" value="${base && base.reps ? esc(base.reps) : ''}" /></div>
       <div><label class="lbl" for="eD">Date</label><input id="eD" class="input" type="date" max="${today()}" value="${editing ? esc(entry.date) : today()}" /></div>
     </div>
+    <div class="mt-4"><label class="lbl" for="eN">Note <span class="font-normal text-gray-400">(optional)</span></label>
+      <input id="eN" class="input" maxlength="120" placeholder="e.g. seat 4, felt easy" value="${entry && entry.note ? esc(entry.note) : ''}" /></div>
     <button id="eSave" class="btn-primary w-full mt-5">${editing ? 'Save changes' : 'Save weight'}</button>
     ${editing ? `<button id="eDel" class="btn-danger w-full mt-3"><i data-lucide="trash-2"></i>Delete entry</button>` : ''}
   `, sh => {
@@ -691,6 +693,7 @@ function entrySheet(machineId, entry) {
     sh.querySelectorAll('#eStep button').forEach(b => b.onclick = () => {
       const el = $('#eW', sh); el.value = String(Math.max(0, round1((parseFloat(el.value) || 0) + Number(b.dataset.d))));
     });
+    sh.querySelectorAll('input').forEach(i => i.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('#eSave', sh).click(); } }));
     $('#eSave', sh).onclick = async ev => {
       const w = parseFloat($('#eW', sh).value), rs = $('#eR', sh).value.trim(), date = $('#eD', sh).value;
       const reps = rs === '' ? null : Number(rs);
@@ -700,10 +703,12 @@ function entrySheet(machineId, entry) {
       if (date > today()) { toast('Date can’t be in the future', true); return; }
       const btn = ev.currentTarget; setBusy(btn, true);
       try {
-        const payload = { weight: w, unit: u, reps, date };
+        const note = $('#eN', sh).value.trim().slice(0, 120);
+        const payload = { weight: w, unit: u, reps, date, note };
         if (editing) await updateDoc(doc(db, 'users', uid(), 'entries', entry.id), payload);
         else await addDoc(entriesCol(), { machineId, ...payload, created: Date.now() });
         S.lastUnit = u; store.set('wt_last_unit', u);
+        try { navigator.vibrate && navigator.vibrate(15); } catch {}
         closeSheet(); toast(editing ? 'Entry updated' : 'Saved. Nice work! 💪');
       } catch (err) { console.error(err); toast(err.message || 'Could not save', true); setBusy(btn, false); }
     };
@@ -718,9 +723,9 @@ function entrySheet(machineId, entry) {
 function exportCsv() {
   const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
   const names = Object.fromEntries(S.machines.map(m => [m.id, m.name]));
-  const rows = [['Machine', 'Date', 'Weight', 'Unit', 'Reps']];
+  const rows = [['Machine', 'Date', 'Weight', 'Unit', 'Reps', 'Note']];
   [...S.entries].sort((a, b) => String(a.date).localeCompare(String(b.date)))
-    .forEach(e => rows.push([names[e.machineId] || '(deleted machine)', e.date, e.weight, e.unit, e.reps ?? '']));
+    .forEach(e => rows.push([names[e.machineId] || '(deleted machine)', e.date, e.weight, e.unit, e.reps ?? '', e.note ?? '']));
   const blob = new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob), a = document.createElement('a');
   a.href = url; a.download = `weighttracker-${today()}.csv`; document.body.appendChild(a); a.click(); a.remove();
@@ -799,6 +804,7 @@ app.addEventListener('click', async e => {
   else if (act === 'edit-entry') { const en = S.entries.find(x => x.id === id); en && entrySheet(el.dataset.m, en); }
   else if (act === 'export') { try { exportCsv(); } catch (ex) { toast('Could not export', true); } }
   else if (act === 'reload') location.reload();
+  else if (act === 'home') { if (!location.hash || location.hash === '#/') { S.q = ''; window.scrollTo({ top: 0, behavior: 'smooth' }); } }
   else if (act === 'theme') { S.theme = el.dataset.theme; store.set('wt_theme', S.theme); applyTheme(); render(); }
   else if (act === 'avatar') $('#inAvatar')?.click();
   else if (act === 'avatar-remove') { try { await setDoc(profileDoc(), { avatar: '' }, { merge: true }); toast('Photo removed'); } catch (ex) { toast(authMsg(ex), true); } }
