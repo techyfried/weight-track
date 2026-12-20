@@ -714,7 +714,7 @@ function dashboardView() {
   const wkIso = wk.toISOString().slice(0, 10);
   const week = S.entries.filter(e => e.date >= wkIso);
   const days = new Set(week.map(e => e.date)).size;
-  const wkReps = week.reduce((n, e) => n + (Number(e.reps) || 1), 0);
+  const sessions = week.length;
   app.innerHTML = `
   <header class="topbar"><div class="topbar-in">
     <a href="#/" data-act="home" aria-label="WeightTracker – go to Machines">${brand}</a>
@@ -730,7 +730,7 @@ function dashboardView() {
       <div class="stat-grid">
         <div class="stat"><b>${S.machines.length}</b><span>Machines</span></div>
         <div class="stat"><b>${days}</b><span>Days this week</span></div>
-        <div class="stat"><b>${wkReps}</b><span>Reps this week</span></div>
+        <div class="stat"><b>${sessions}</b><span>Sessions</span></div>
       </div>
     </section>
     <section style="margin-top:24px">
