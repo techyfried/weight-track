@@ -1,878 +1,655 @@
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8" />
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>WeightTracker</title>
-
 <meta name="theme-color" content="#2563EB" />
-
+<script>try{if(top!==self)document.documentElement.style.display="none";var d=document.documentElement,t=localStorage.getItem("wt_theme"),a=localStorage.getItem("wt_accent");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))d.dataset.theme="dark";if(a&&/^[a-z]{3,10}$/.test(a))d.dataset.accent=a}catch(e){}</script>
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="Track the weight you lift on every gym machine." />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="no-referrer" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-
 <meta name="mobile-web-app-capable" content="yes" />
-
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-
 <meta name="apple-mobile-web-app-title" content="WeightTracker" />
-
-<script src="https://cdn.tailwindcss.com"></script>
-
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; manifest-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js" />
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js" />
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-
-<script src="https://unpkg.com/lucide@latest"></script>
-
-<script>
-
-tailwind.config = {
-
-  theme: { extend: {
-
-    fontFamily: { sans: ['Inter', 'sans-serif'] },
-
-    colors: { primary: { DEFAULT: '#2563EB', 600: '#1D4ED8', 100: '#DBEAFE', 50: '#EFF6FF' } }
-
-  } }
-
-};
-
-</script>
-
+<style id="tw">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.absolute{position:absolute}.relative{position:relative}.right-3{right:.75rem}.top-3{top:.75rem}.col-span-full{grid-column:1/-1}.mx-auto{margin-left:auto;margin-right:auto}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-8{margin-bottom:2rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.aspect-\[4\/3\]{aspect-ratio:4/3}.h-14{height:3.5rem}.h-16{height:4rem}.max-h-\[340px\]{max-height:340px}.min-h-\[52px\]{min-height:52px}.min-h-screen{min-height:100vh}.w-14{width:3.5rem}.w-16{width:4rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-3xl{max-width:48rem}.max-w-5xl{max-width:64rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.flex-shrink-0{flex-shrink:0}.resize{resize:both}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid-cols-\[1\.1fr_1\.3fr_\.7fr_auto\]{grid-template-columns:1.1fr 1.3fr .7fr auto}.grid-cols-\[1fr_auto\]{grid-template-columns:1fr auto}.flex-col{flex-direction:column}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.overflow-hidden,.truncate{overflow:hidden}.truncate{text-overflow:ellipsis;white-space:nowrap}.break-words{overflow-wrap:break-word}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.border-t{border-top-width:1px}.border-gray-100{--tw-border-opacity:1;border-color:rgb(243 244 246/var(--tw-border-opacity,1))}.bg-gray-900{--tw-bg-opacity:1;background-color:rgb(17 24 39/var(--tw-bg-opacity,1))}.bg-primary{background-color:var(--primary)}.bg-primary-100{background-color:var(--primary-100)}.bg-primary-50{background-color:var(--primary-50)}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242/var(--tw-bg-opacity,1))}.object-cover{-o-object-fit:cover;object-fit:cover}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-2{padding-bottom:.5rem}.pb-28{padding-bottom:7rem}.pt-4{padding-top:1rem}.pt-5{padding-top:1.25rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175/var(--tw-text-opacity,1))}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128/var(--tw-text-opacity,1))}.text-gray-600{--tw-text-opacity:1;color:rgb(75 85 99/var(--tw-text-opacity,1))}.text-gray-700{--tw-text-opacity:1;color:rgb(55 65 81/var(--tw-text-opacity,1))}.text-green-600{--tw-text-opacity:1;color:rgb(22 163 74/var(--tw-text-opacity,1))}.text-primary{color:var(--primary)}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68/var(--tw-text-opacity,1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38/var(--tw-text-opacity,1))}.text-red-700{--tw-text-opacity:1;color:rgb(185 28 28/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.no-underline{text-decoration-line:none}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}@media (min-width:640px){.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:1024px){.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}</style>
 <style>
-
-  :root { --primary:#2563EB; }
-
+  :root { --primary:var(--primary); }
   * { -webkit-tap-highlight-color: transparent; }
-
-  html, body { overflow-x: hidden; }
-
-  body { font-family:'Inter',sans-serif; background:#F5F7FB; color:#172033; }
-
-  button { font-family: inherit; cursor: pointer; }
-
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; background:#F5F7FB; color:#172033; margin:0; font-variant-numeric:tabular-nums;
+         overflow-x:hidden; padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); -webkit-font-smoothing:antialiased; }
+  .min-h-screen { min-height:100vh; min-height:100dvh; }
+  button { font-family:inherit; cursor:pointer; }
+  button:focus-visible,a:focus-visible,.input:focus-visible { outline:3px solid rgba(var(--primary-rgb),.28); outline-offset:2px; }
   svg.lucide { width:20px; height:20px; }
-
-  .topbar { position:sticky; top:0; z-index:30; background:rgba(255,255,255,.94); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
-
+  .topbar { position:sticky; top:0; z-index:30; background:rgba(255,255,255,.94); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
             border-bottom:1px solid #E8EDF5; padding-top:env(safe-area-inset-top); }
-
   .card { background:#fff; border:1px solid #E8EDF5; border-radius:22px; box-shadow:0 8px 28px rgba(15,23,42,.045); overflow:hidden; }
-
   .card-in { animation:pop .35s cubic-bezier(.2,.8,.2,1) both; }
-
   .fade-in { animation:fade .3s ease both; }
-
   @keyframes pop { from { opacity:0; transform:translateY(12px) scale(.97);} to { opacity:1; transform:none;} }
-
   @keyframes fade { from { opacity:0;} to { opacity:1;} }
-
   .btn-primary,.btn-ghost,.btn-danger { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:52px; padding:0 20px;
-
-            border-radius:16px; border:0; font-weight:600; font-size:16px; transition:transform .12s, background .2s; }
-
-  .btn-primary { background:var(--primary); color:#fff; box-shadow:0 5px 14px rgba(37,99,235,.18); }
-
-  .btn-primary:hover { background:#1D4ED8; }
-
-  .btn-ghost { background:#EFF6FF; color:var(--primary); }
-
+            border-radius:16px; border:0; font-weight:600; font-size:16px; transition:transform .12s, background .2s; -webkit-appearance:none; appearance:none; }
+  .btn-primary { background:var(--primary); color:#fff; box-shadow:0 5px 14px rgba(var(--primary-rgb),.18); }
+  .btn-primary:hover { background:var(--primary-600); }
+  .btn-ghost { background:var(--primary-50); color:var(--primary); }
   .btn-danger { background:#FEF2F2; color:#DC2626; }
-
   .btn-primary:active,.btn-ghost:active,.btn-danger:active { transform:scale(.97); }
-
-  .btn-primary:disabled,.btn-ghost:disabled,.btn-danger:disabled { opacity:.6; }
-
-  .icon-btn { width:44px; height:44px; border-radius:14px; border:0; display:inline-flex; align-items:center; justify-content:center; background:#F3F4F6; color:#374151; transition:transform .12s; }
-
+  .btn-primary:disabled,.btn-ghost:disabled,.btn-danger:disabled { opacity:.6; cursor:default; }
+  .icon-btn { width:44px; height:44px; border-radius:14px; border:0; display:inline-flex; align-items:center; justify-content:center; background:#F3F4F6; color:#374151; transition:transform .12s; flex-shrink:0; }
   .icon-btn:active { transform:scale(.92); }
-
-  .plus-btn { width:48px; height:48px; border-radius:16px; background:var(--primary); color:#fff; border:0; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(37,99,235,.35); transition:transform .15s; }
-
+  .plus-btn { width:48px; height:48px; border-radius:16px; background:var(--primary); color:#fff; border:0; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(var(--primary-rgb),.35); transition:transform .15s; }
   .plus-btn:active { transform:scale(.92) rotate(90deg); }
-
   .plus-btn svg { width:26px; height:26px; stroke-width:2.6; }
-
-  .input { width:100%; min-height:52px; border:1.5px solid #DCE3ED; border-radius:14px; padding:0 16px; font-size:16px; background:#fff; color:#111827; outline:none; transition:border-color .2s, box-shadow .2s; }
-
-  .input:focus { border-color:var(--primary); box-shadow:0 0 0 4px rgba(37,99,235,.12); }
-
+  .input { width:100%; min-height:52px; border:1.5px solid #DCE3ED; border-radius:14px; padding:0 16px; font-size:16px; background:#fff; color:#111827; outline:none; transition:border-color .2s, box-shadow .2s; -webkit-appearance:none; appearance:none; box-sizing:border-box; }
+  .input:focus { border-color:var(--primary); box-shadow:0 0 0 4px rgba(var(--primary-rgb),.12); }
+  input[type=date].input { min-width:0; }
   .lbl { display:block; font-size:13px; font-weight:600; color:#4B5563; margin-bottom:6px; }
-
   .seg { display:inline-flex; background:#E5E7EB; border-radius:14px; padding:4px; gap:4px; }
-
   .seg button { border:0; background:transparent; padding:0 16px; min-height:44px; border-radius:11px; font-weight:600; font-size:15px; color:#4B5563; transition:all .2s; }
-
   .seg button.on { background:#fff; color:var(--primary); box-shadow:0 1px 4px rgba(0,0,0,.12); }
-
   .chip { display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:700; padding:5px 10px; border-radius:999px; }
-
   .chip svg { width:16px; height:16px; }
-
   .chip.up { background:#DCFCE7; color:#15803D; } .chip.down { background:#FEE2E2; color:#B91C1C; } .chip.flat { background:#F3F4F6; color:#6B7280; }
-
-  .nav { position:fixed; left:0; right:0; bottom:0; z-index:30; background:rgba(255,255,255,.96); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
-
-         border-top:1px solid #E5E7EB; padding-bottom:env(safe-area-inset-bottom); }
-
-  .nav a { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 0 8px; font-size:12px; font-weight:600; color:#9CA3AF; text-decoration:none; transition:color .2s; }
-
+  .nav { position:fixed; left:0; right:0; bottom:0; z-index:30; background:rgba(255,255,255,.96); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+         border-top:1px solid #E5E7EB; padding-bottom:env(safe-area-inset-bottom); padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); }
+  .nav a { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 0 8px; font-size:12px; font-weight:600; color:#6B7280; text-decoration:none; transition:color .2s; }
   .nav a.on { color:var(--primary); }
-
   #sheetRoot { position:fixed; inset:0; z-index:50; display:none; }
-
   #sheetRoot.active { display:block; }
-
   #sheetRoot .backdrop { position:absolute; inset:0; background:rgba(15,23,42,.45); opacity:0; transition:opacity .25s; }
-
   #sheetRoot.open .backdrop { opacity:1; }
-
-  #sheetRoot .sheet { position:absolute; left:0; right:0; bottom:0; max-width:560px; margin:0 auto; max-height:92vh; overflow-y:auto; background:#fff;
-
+  #sheetRoot .sheet { position:absolute; left:0; right:0; bottom:0; max-width:560px; margin:0 auto; max-height:92vh; max-height:92dvh; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; background:#fff; outline:none;
         border-radius:26px 26px 0 0; padding:22px 20px calc(22px + env(safe-area-inset-bottom)); transform:translateY(100%); transition:transform .32s cubic-bezier(.2,.8,.2,1); }
-
   #sheetRoot.open .sheet { transform:none; }
-
   .preview { position:relative; border-radius:18px; overflow:hidden; background:#F3F4F6; border:2px dashed #CBD5E1; min-height:120px; display:flex; align-items:center; justify-content:center; text-align:center; color:#6B7280; font-size:14px; }
-
   .preview.has { border:0; }
-
   .preview.err { border-color:#EF4444; color:#EF4444; }
-
   .preview img { width:100%; max-height:260px; object-fit:cover; display:block; }
-
-  #toast { position:fixed; left:50%; top:calc(14px + env(safe-area-inset-top)); transform:translate(-50%,-30px); opacity:0; z-index:60; pointer-events:none; transition:all .3s; }
-
+  .noimg { width:100%; aspect-ratio:4/3; background:#F3F4F6; display:flex; align-items:center; justify-content:center; color:#9CA3AF; font-size:14px; }
+  #toast { position:fixed; left:50%; top:calc(14px + env(safe-area-inset-top)); transform:translate(-50%,-30px); opacity:0; z-index:60; pointer-events:none; transition:all .3s; max-width:92vw; }
   #toast.show { opacity:1; transform:translate(-50%,0); }
-
   .spin { width:20px; height:20px; border:3px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:sp .7s linear infinite; display:inline-block; }
-
   .btn-ghost .spin,.btn-danger .spin { border-color:rgba(0,0,0,.15); border-top-color:currentColor; }
-
   @keyframes sp { to { transform:rotate(360deg);} }
-   .avatar { width:100%; height:100%; border-radius:999px; object-fit:cover; display:block; }
-   .profile-avatar { width:88px; height:88px; border-radius:999px; overflow:hidden; margin:0 auto; background:#DBEAFE; color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:800; }
-   .section-kicker { color:#64748B; font-size:11px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
-   button:focus-visible, a:focus-visible, input:focus-visible { outline:3px solid rgba(37,99,235,.28); outline-offset:2px; }
-   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
-
+  :root[data-theme=dark] { color-scheme:dark; --card-bg:#151E2E; }
+  [data-theme=dark] body { background:#0B1220; color:#E5E7EB; }
+  [data-theme=dark] .card, [data-theme=dark] #sheetRoot .sheet { background:#151E2E; border-color:#1E293B; box-shadow:none; }
+  [data-theme=dark] .topbar { background:rgba(11,18,32,.94); }
+  [data-theme=dark] .nav { background:rgba(11,18,32,.96); border-color:#1F2937; }
+  [data-theme=dark] .nav a { color:#9CA3AF; } [data-theme=dark] .nav a.on { color:var(--primary-t); }
+  [data-theme=dark] .input { background:#0F1726; border-color:#334155; color:#F3F4F6; }
+  [data-theme=dark] .seg { background:#0F1726; } [data-theme=dark] .seg button { color:#9CA3AF; }
+  [data-theme=dark] .seg button.on { background:#1E293B; color:var(--primary-t); }
+  [data-theme=dark] .icon-btn { background:#1E293B; color:#E5E7EB; }
+  [data-theme=dark] .btn-ghost { background:#1E293B; color:var(--primary-t); }
+  [data-theme=dark] .btn-danger { background:#3B1D1D; color:#FCA5A5; }
+  [data-theme=dark] .lbl, [data-theme=dark] .text-gray-500, [data-theme=dark] .text-gray-600, [data-theme=dark] .text-gray-700 { color:#9CA3AF; }
+  [data-theme=dark] .border-gray-100 { border-color:#1F2937; }
+  [data-theme=dark] .text-primary { color:var(--primary-t); }
+  [data-theme=dark] .bg-primary-100 { background:var(--primary-d); color:var(--primary-t); }
+  [data-theme=dark] .bg-primary-50 { background:#1E293B; }
+  [data-theme=dark] .bg-red-50 { background:#3B1D1D; }
+  [data-theme=dark] .preview, [data-theme=dark] .noimg { background:#0F1726; border-color:#334155; }
+  [data-theme=dark] .chip.up { background:#14532D; color:#86EFAC; } [data-theme=dark] .chip.down { background:#450A0A; color:#FCA5A5; }
+  [data-theme=dark] .chip.flat { background:#1F2937; color:#9CA3AF; }
+  button,a,.input { touch-action:manipulation; }
+  .spin.dark { border-color:rgba(var(--primary-rgb),.2); border-top-color:var(--primary); }
+  h1,h2,h3 { letter-spacing:-.01em; }
+  #sheetRoot .sheet::before { content:""; display:block; width:40px; height:4px; border-radius:2px; background:#CBD5E1; margin:-10px auto 16px; }
+  @media (max-width:380px) { .seg button { padding:0 11px; font-size:14px; } .btn-primary,.btn-ghost,.btn-danger { padding:0 14px; font-size:15px; } }
+  @media (hover:hover) {
+    article.card { transition:box-shadow .2s; }
+    article.card:hover { box-shadow:0 2px 4px rgba(15,23,42,.06), 0 14px 32px rgba(15,23,42,.14); }
+    .btn-ghost:hover,.icon-btn:hover { filter:brightness(.96); }
+  }
+  @media (min-width:640px) {
+    #sheetRoot .sheet { bottom:auto; top:50%; border-radius:26px; opacity:0; transform:translateY(-46%); transition:transform .3s cubic-bezier(.2,.8,.2,1), opacity .25s; }
+    #sheetRoot.open .sheet { opacity:1; transform:translateY(-50%); }
+    #sheetRoot .sheet::before { display:none; }
+  }
+  @media (min-width:768px) {
+    .nav { left:50%; right:auto; width:340px; transform:translateX(-50%); bottom:16px; padding:0 8px; border:1px solid #E5E7EB; border-radius:24px; box-shadow:0 8px 30px rgba(15,23,42,.12); }
+    [data-theme=dark] .nav { border-color:#1F2937; }
+  }
+  @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
+  :root { --primary:#2563EB; --primary-600:#1D4ED8; --primary-100:#DBEAFE; --primary-50:#EFF6FF; --primary-rgb:37,99,235; --primary-t:#60A5FA; --primary-d:#1E3A8A; --card-bg:#fff; }
+  :root[data-accent=green] { --primary:#15803D; --primary-600:#166534; --primary-100:#DCFCE7; --primary-50:#F0FDF4; --primary-rgb:21,128,61; --primary-t:#4ADE80; --primary-d:#14532D; }
+  :root[data-accent=purple] { --primary:#7C3AED; --primary-600:#6D28D9; --primary-100:#EDE9FE; --primary-50:#F5F3FF; --primary-rgb:124,58,237; --primary-t:#A78BFA; --primary-d:#4C1D95; }
+  :root[data-accent=orange] { --primary:#C2410C; --primary-600:#9A3412; --primary-100:#FFEDD5; --primary-50:#FFF7ED; --primary-rgb:194,65,12; --primary-t:#FB923C; --primary-d:#7C2D12; }
+  :root[data-accent=pink] { --primary:#BE185D; --primary-600:#9D174D; --primary-100:#FCE7F3; --primary-50:#FDF2F8; --primary-rgb:190,24,93; --primary-t:#F472B6; --primary-d:#831843; }
+  .avatar { width:100%; height:100%; border-radius:999px; object-fit:cover; display:block; }
+  .profile-avatar { width:88px; height:88px; border-radius:999px; overflow:hidden; margin:0 auto; background:var(--primary-100); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:800; }
+  .section-kicker { color:#64748B; font-size:11px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
+  .swatch { width:34px; height:34px; border-radius:999px; border:0; transition:transform .12s; }
+  .swatch.on { outline:3px solid currentColor; outline-offset:3px; }
+  .card.del-card { border-color:#FECACA; }
+  [data-theme=dark] .card.del-card { border-color:#7F1D1D; } [data-theme=dark] .text-red-700 { color:#FCA5A5; } [data-theme=dark] .profile-avatar { background:var(--primary-d); color:var(--primary-t); }
 </style>
-
 </head>
-
 <body>
-
-<div id="app"></div>
-
+<noscript><p style="padding:24px;font-family:sans-serif">WeightTracker needs JavaScript. Please enable it and reload.</p></noscript>
+<div id="app" aria-live="polite"></div>
 <div id="sheetRoot"></div>
-
-<div id="toast"><div id="toastInner" class="px-4 py-3 rounded-2xl bg-gray-900 text-white text-sm font-medium shadow-xl"></div></div>
+<div id="toast" role="status" aria-live="polite"><div id="toastInner" class="px-4 py-3 rounded-2xl bg-gray-900 text-white text-sm font-medium shadow-xl"></div></div>
 
 <script type="module">
-
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-
 import {
-
-  getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-
-  signOut, updatePassword, deleteUser, reauthenticateWithCredential, EmailAuthProvider
-
+  initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence, getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider, deleteUser
 } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-
 import {
-
   getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch
-
 } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
-/* ============ CONFIG: paste YOUR Firebase config here ============ */
+window.__wtReady = true;
 
+/* ============ CONFIG (public web config; protect data with Firestore rules) ============ */
 const firebaseConfig = {
-
   apiKey: "AIzaSyACWgCWKocWuidkF9J_TSO717rkPDYSq1c",
-
   authDomain: "weight-track-9955f.firebaseapp.com",
-
   projectId: "weight-track-9955f",
-
   storageBucket: "weight-track-9955f.firebasestorage.app",
-
   messagingSenderId: "634146959196",
-
   appId: "1:634146959196:web:ebd96625d49c37cae8db99"
-
 };
-
-/* ================================================================== */
+/* ========================================================================================= */
 
 const fbApp = initializeApp(firebaseConfig);
-
-const auth = getAuth(fbApp);
-
+let auth;
+try { auth = initializeAuth(fbApp, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence] }); }
+catch { auth = getAuth(fbApp); }
 const db = getFirestore(fbApp);
 
 const KG_PER_LB = 0.45359237;
-
 const USERNAME_RE = /^[a-zA-Z0-9_.-]{3,20}$/;
-
-const S = {
-
-  user: null, authReady: false, profile: null, machines: [], entries: [],
-
-  got: { m: false, e: false }, chart: null,
-
-  unit: localStorage.getItem('wt_unit') || 'kg',
-
-  lastUnit: localStorage.getItem('wt_last_unit') || null
-
+const MIN_PW = 8;
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} }
 };
+const validUnit = u => (u === 'kg' || u === 'lbs') ? u : null;
 
+const ACCENTS = { blue: '#2563EB', green: '#15803D', purple: '#7C3AED', orange: '#C2410C', pink: '#BE185D' };
+const ACCENT_KEYS = Object.keys(ACCENTS);
+const S = {
+  user: null, authReady: false, err: false, profile: null, machines: [], entries: [],
+  got: { m: false, e: false }, chart: null,
+  unit: validUnit(store.get('wt_unit')) || 'kg',
+  lastUnit: validUnit(store.get('wt_last_unit')), q: '',
+  accent: ACCENT_KEYS.includes(store.get('wt_accent')) ? store.get('wt_accent') : 'blue',
+  theme: ['auto', 'light', 'dark'].includes(store.get('wt_theme')) ? store.get('wt_theme') : 'auto'
+};
+const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : { matches: false };
+const isDark = () => S.theme === 'dark' || (S.theme === 'auto' && mq.matches);
+function applyTheme() {
+  const d = isDark();
+  document.documentElement.dataset.theme = d ? 'dark' : 'light';
+  document.documentElement.dataset.accent = S.accent;
+  $('meta[name=theme-color]').content = d ? '#0B1220' : (getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#2563EB');
+}
+try { (mq.addEventListener ? mq.addEventListener('change', () => { applyTheme(); render(); }) : mq.addListener && mq.addListener(() => { applyTheme(); render(); })); } catch {}
 let authMode = 'login';
-
 let unsubs = [];
 
 /* ---------- helpers ---------- */
-
 const $ = (s, r = document) => r.querySelector(s);
-
 const app = $('#app');
-
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-
-const icons = () => window.lucide && lucide.createIcons();
-
-const round1 = n => Math.round(n * 10) / 10;
-
-const num = n => String(round1(n));
-
-const conv = (w, from, to) => from === to ? Number(w) : (from === 'kg' ? Number(w) / KG_PER_LB : Number(w) * KG_PER_LB);
-
-const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
-
-const fmtDate = (iso, year) => {
-
-  const d = new Date(iso + 'T00:00:00');
-
-  const showY = year || d.getFullYear() !== new Date().getFullYear();
-
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(showY ? { year: 'numeric' } : {}) });
-
+const esc = s => String(s ?? '').replace(/[&<>"'`]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;' }[c]));
+const ICONS = {
+  plus: '<path d="M5 12h14M12 5v14"/>', minus: '<path d="M5 12h14"/>', x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  'chevron-left': '<path d="m15 18-6-6 6-6"/>', pencil: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+  history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  'trending-up': '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  'trending-down': '<polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/>',
+  camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  image: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+  'trash-2': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6M14 11v6"/>',
+  'log-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><path d="M21 12H9"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><path d="M12 15V3"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  'user-round': '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>'
 };
-
+const icons = () => {
+  document.querySelectorAll('i[data-lucide]').forEach(i => {
+    const p = ICONS[i.dataset.lucide]; if (!p) return;
+    const t = document.createElement('template');
+    t.innerHTML = `<svg class="lucide ${i.getAttribute('class') || ''}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="${i.getAttribute('style') || ''}">${p}</svg>`;
+    i.replaceWith(t.content.firstChild);
+  });
+};
+const round1 = n => Math.round(n * 10) / 10;
+const num = n => String(round1(n));
+const conv = (w, from, to) => from === to ? Number(w) : (from === 'kg' ? Number(w) / KG_PER_LB : Number(w) * KG_PER_LB);
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const fmtDate = (iso, year) => {
+  const d = new Date(iso + 'T00:00:00');
+  if (isNaN(d)) return esc(iso);
+  const showY = year || d.getFullYear() !== new Date().getFullYear();
+  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', ...(showY ? { year: 'numeric' } : {}) });
+};
 const mkEmail = u => `${u.toLowerCase()}@users.weighttracker.app`;
-
 const loginName = () => S.user?.email?.split('@')[0] || 'user';
-
 const displayName = () => S.profile?.displayName || loginName();
-
+const initial = () => (Array.from(displayName())[0] || '?').toUpperCase();
 const loaded = () => S.got.m && S.got.e;
+const safePhoto = p => (typeof p === 'string' && p.startsWith('data:image/jpeg;base64,')) ? p : '';
+const avatar = (px, fs) => `<span style="width:${px}px;height:${px}px;font-size:${fs}px" class="rounded-full bg-primary-100 text-primary flex items-center justify-center font-extrabold overflow-hidden flex-shrink-0">${safePhoto(S.profile?.photo) ? `<img src="${safePhoto(S.profile.photo)}" alt="" style="width:100%;height:100%;object-fit:cover">` : esc(initial())}</span>`;
+const imgTag = (m, cls) => safePhoto(m.photo)
+  ? `<img src="${safePhoto(m.photo)}" alt="${esc(m.name)}" class="${cls}" loading="lazy" decoding="async" />`
+  : `<div class="noimg">No photo</div>`;
 
 let toastTimer;
-
 function toast(msg, isErr) {
-
   const t = $('#toast'), inner = $('#toastInner');
-
   inner.textContent = msg; inner.style.background = isErr ? '#B91C1C' : '#111827';
-
   t.classList.add('show'); clearTimeout(toastTimer);
-
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
-
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
 }
-
 function setBusy(btn, on) {
-
   if (!btn) return;
-
-  if (on) { btn.dataset.t = btn.innerHTML; btn.innerHTML = '<span class="spin"></span>'; btn.disabled = true; }
-
-  else { if (btn.dataset.t) btn.innerHTML = btn.dataset.t; btn.disabled = false; }
-
+  if (on) { if (btn.dataset.t === undefined) btn.dataset.t = btn.innerHTML; btn.innerHTML = '<span class="spin"></span>'; btn.disabled = true; }
+  else { if (btn.dataset.t !== undefined) { btn.innerHTML = btn.dataset.t; delete btn.dataset.t; } btn.disabled = false; icons(); }
 }
 
 /* ---------- PWA (icon + manifest generated in-page) ---------- */
-
 (function setupPWA() {
-
-  const c = document.createElement('canvas'); c.width = c.height = 512;
-
-  const x = c.getContext('2d');
-
-  x.fillStyle = '#2563EB'; x.fillRect(0, 0, 512, 512);
-
-  x.fillStyle = '#fff'; x.font = '800 230px Inter, -apple-system, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-
-  x.fillText('WT', 256, 280);
-
-  const icon = c.toDataURL('image/png');
-
-  const add = (rel, href) => { const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l); };
-
-  add('apple-touch-icon', icon); add('icon', icon);
-
-  const manifest = {
-
-    name: 'WeightTracker', short_name: 'WeightTracker', display: 'standalone',
-
-    background_color: '#E8EAED', theme_color: '#2563EB',
-
-    start_url: location.origin + location.pathname,
-
-    icons: [{ src: icon, sizes: '512x512', type: 'image/png', purpose: 'any' }]
-
-  };
-
-  add('manifest', URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' })));
-
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const x = c.getContext('2d');
+    x.fillStyle = '#2563EB'; x.fillRect(0, 0, 512, 512);
+    x.fillStyle = '#fff'; x.font = '800 230px Inter, -apple-system, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('WT', 256, 280);
+    const icon = c.toDataURL('image/png');
+    const add = (rel, href) => { const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l); };
+    add('apple-touch-icon', icon); add('icon', icon);
+    const manifest = { name: 'WeightTracker', short_name: 'WeightTracker', display: 'standalone', background_color: '#E8EAED', theme_color: '#2563EB',
+      start_url: location.origin + location.pathname, icons: [{ src: icon, sizes: '512x512', type: 'image/png', purpose: 'any' }] };
+    add('manifest', URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' })));
+  } catch (e) { console.warn('PWA setup skipped', e); }
 })();
 
 /* ---------- sheets ---------- */
-
+let lastFocus = null;
 function openSheet(html, onMount) {
-
   const root = $('#sheetRoot');
-
-  root.innerHTML = `<div class="backdrop" data-close></div><div class="sheet" role="dialog">${html}</div>`;
-
+  if (!root.classList.contains('active')) lastFocus = document.activeElement;
+  root.innerHTML = `<div class="backdrop" data-close></div><div class="sheet" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`;
   root.classList.add('active');
-
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('open')));
-
   root.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeSheet()));
-
   document.body.style.overflow = 'hidden';
-
   icons();
-
-  onMount && onMount(root.querySelector('.sheet'));
-
+  const sh = root.querySelector('.sheet');
+  sh.focus({ preventScroll: true });
+  onMount && onMount(sh);
 }
-
 function closeSheet() {
-
   const root = $('#sheetRoot');
-
+  if (!root.classList.contains('active')) return;
   root.classList.remove('open'); document.body.style.overflow = '';
-
-  setTimeout(() => { if (!root.classList.contains('open')) { root.classList.remove('active'); root.innerHTML = ''; } }, 280);
-
+  setTimeout(() => {
+    if (!root.classList.contains('open')) {
+      root.classList.remove('active'); root.innerHTML = '';
+      try { lastFocus && lastFocus.isConnected && lastFocus.focus({ preventScroll: true }); } catch {}
+    }
+  }, 300);
 }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sheetRoot').classList.contains('active')) closeSheet(); });
 
-function confirmSheet({ title, text, label, onConfirm }) {
-
+function confirmSheet({ title, text, label, onConfirm, password }) {
   openSheet(`
-
     <div class="text-center">
-
       <div class="mx-auto w-14 h-14 rounded-full bg-red-50 text-red-600 flex items-center justify-center mb-3"><i data-lucide="trash-2"></i></div>
-
       <h2 class="text-xl font-bold">${esc(title)}</h2>
-
       <p class="text-gray-500 mt-1 text-sm">${esc(text)}</p>
-
+      ${password ? `<input id="cfPw" type="password" class="input mt-4" placeholder="Your password" autocomplete="current-password" />` : ''}
       <div class="grid grid-cols-2 gap-3 mt-6">
-
         <button data-close class="btn-ghost">Cancel</button>
-
         <button id="cfOk" class="btn-danger">${esc(label)}</button>
-
       </div>
-
     </div>`, sh => {
-
     $('#cfOk', sh).onclick = async e => {
-
-      const b = e.currentTarget; setBusy(b, true);
-
-      try { await onConfirm(); closeSheet(); } catch (err) { toast(err.message || 'Something went wrong', true); setBusy(b, false); }
-
+      const b = e.currentTarget, pw = password ? $('#cfPw', sh).value : null;
+      if (password && !pw) { toast('Enter your password', true); return; }
+      setBusy(b, true);
+      try { await onConfirm(pw); closeSheet(); } catch (err) { console.error(err); toast(authMsg(err), true); setBusy(b, false); }
     };
-
   });
-
 }
 
 /* ---------- Firestore refs + live listeners ---------- */
-
 const uid = () => S.user.uid;
-
 const machinesCol = () => collection(db, 'users', uid(), 'machines');
-
 const entriesCol = () => collection(db, 'users', uid(), 'entries');
-
 const profileDoc = () => doc(db, 'users', uid());
 
+let rafId = 0;
 function softRender() {
-
   const a = document.activeElement;
-
   if (a && app.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; // don't wipe what you're typing
-
-  render();
-
+  if (rafId) return; // coalesce bursts of snapshots into one paint
+  rafId = requestAnimationFrame(() => { rafId = 0; render(); });
 }
-
 function listenErr(err) {
-
   console.error(err);
-
+  S.err = true;
   toast(err.code === 'permission-denied' ? 'Permission denied. Check your Firestore rules.' : (err.message || 'Sync error'), true);
-
+  render();
 }
-
 function attach(id) {
-
-  detach();
-
+  detach(); S.err = false;
   unsubs.push(onSnapshot(doc(db, 'users', id), snap => { S.profile = snap.exists() ? snap.data() : null; softRender(); }, listenErr));
-
   unsubs.push(onSnapshot(collection(db, 'users', id, 'machines'), snap => {
-
     S.machines = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.created || 0) - (a.created || 0));
-
     S.got.m = true; softRender();
-
   }, listenErr));
-
   unsubs.push(onSnapshot(collection(db, 'users', id, 'entries'), snap => {
-
     S.entries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-
     S.got.e = true; softRender();
-
   }, listenErr));
-
 }
+function detach() { unsubs.forEach(u => { try { u(); } catch {} }); unsubs = []; S.got = { m: false, e: false }; }
 
-function detach() { unsubs.forEach(u => u()); unsubs = []; S.got = { m: false, e: false }; }
-
-const entriesFor = mid => S.entries.filter(e => e.machineId === mid)
-
-  .sort((a, b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0));
-
-const trend = list => list.length < 2 ? null : { delta: conv(list[0].weight, list[0].unit, S.unit) - conv(list[1].weight, list[1].unit, S.unit) };
-
-const showW = e => `${num(conv(e.weight, e.unit, S.unit))} ${S.unit}`;
-
-function chip(t) {
-
-  if (!t) return '';
-
-  const d = round1(t.delta);
-
-  if (d === 0) return `<span class="chip flat"><i data-lucide="minus"></i>No change</span>`;
-
-  return d > 0 ? `<span class="chip up"><i data-lucide="trending-up"></i>+${num(d)} ${S.unit}</span>`
-
-               : `<span class="chip down"><i data-lucide="trending-down"></i>${num(d)} ${S.unit}</span>`;
-
-}
-
-/* ---------- photo -> small JPEG data URL (stored inside Firestore) ---------- */
-
-function loadImage(file) {
-
-  return new Promise((res, rej) => {
-
-    const url = URL.createObjectURL(file), img = new Image();
-
-    img.onload = () => { URL.revokeObjectURL(url); res(img); };
-
-    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Could not read that image')); };
-
-    img.src = url;
-
-  });
-
-}
-
-async function photoToDataUrl(file) {
-
-  const img = await loadImage(file);
-
-  for (const [max, q] of [[1000, .75], [800, .65], [640, .55], [480, .5]]) {
-
-    const r = Math.min(1, max / Math.max(img.width, img.height));
-
-    const c = document.createElement('canvas'); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
-
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-
-    const url = c.toDataURL('image/jpeg', q);
-
-    if (url.length < 700000) return url;
-
+async function batchDelete(refs) {
+  for (let i = 0; i < refs.length; i += 400) {
+    const b = writeBatch(db);
+    refs.slice(i, i + 400).forEach(r => b.delete(r));
+    await b.commit();
   }
+}
 
+let idxFor = null, idxMap = new Map();
+const entriesFor = mid => {
+  if (idxFor !== S.entries) {
+    idxFor = S.entries; idxMap = new Map();
+    for (const e of S.entries) { let l = idxMap.get(e.machineId); if (!l) idxMap.set(e.machineId, l = []); l.push(e); }
+    idxMap.forEach(l => l.sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.created || 0) - (a.created || 0)));
+  }
+  return idxMap.get(mid) || [];
+};
+const trend = list => list.length < 2 ? null : { delta: conv(list[0].weight, list[0].unit, S.unit) - conv(list[1].weight, list[1].unit, S.unit) };
+const showW = e => `${num(conv(e.weight, e.unit, S.unit))} ${S.unit}`;
+function chip(t) {
+  if (!t) return '';
+  const d = round1(t.delta);
+  if (d === 0) return `<span class="chip flat"><i data-lucide="minus"></i>No change</span>`;
+  return d > 0 ? `<span class="chip up"><i data-lucide="trending-up"></i>+${num(d)} ${S.unit}</span>`
+               : `<span class="chip down"><i data-lucide="trending-down"></i>${num(d)} ${S.unit}</span>`;
+}
+
+/* ---------- photo -> small JPEG data URL (re-encoding also strips EXIF/GPS metadata) ---------- */
+function loadImage(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Could not read that image. Try a JPEG or PNG.')); };
+    img.src = url;
+  });
+}
+async function photoToDataUrl(file) {
+  const img = await loadImage(file);
+  const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+  if (!w0 || !h0) throw new Error('Could not read that image.');
+  for (const [max, q] of [[800, .7], [640, .6], [480, .5]]) {
+    const r = Math.min(1, max / Math.max(w0, h0));
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w0 * r)); c.height = Math.max(1, Math.round(h0 * r));
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    const url = c.toDataURL('image/jpeg', q);
+    if (url.startsWith('data:image/jpeg') && url.length < 300000) return url;
+  }
   throw new Error('That photo is too large. Try another one.');
+}
 
+async function avatarToDataUrl(file) {
+  const img = await loadImage(file);
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, side = Math.min(w, h);
+  if (!side) throw new Error('Could not read that image.');
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 256);
+  x.drawImage(img, (w - side) / 2, (h - side) / 2, side, side, 0, 0, 256, 256);
+  return c.toDataURL('image/jpeg', .82);
 }
 
 /* ---------- views ---------- */
-
 function navBar(active) {
-
-  return `<nav class="nav"><div class="max-w-3xl mx-auto flex">
-
-    <a href="#/" class="${active === 'home' ? 'on' : ''}"><i data-lucide="dumbbell"></i>Machines</a>
-
-    <a href="#/profile" class="${active === 'profile' ? 'on' : ''}"><i data-lucide="user"></i>Profile</a>
-
+  return `<nav class="nav" aria-label="Main"><div class="max-w-3xl mx-auto flex">
+    <a href="#/" class="${active === 'home' ? 'on' : ''}" ${active === 'home' ? 'aria-current="page"' : ''}><i data-lucide="dumbbell"></i>Machines</a>
+    <a href="#/profile" class="${active === 'profile' ? 'on' : ''}" ${active === 'profile' ? 'aria-current="page"' : ''}><i data-lucide="user"></i>Profile</a>
   </div></nav>`;
-
 }
-
 function unitSeg() {
-
-  return `<div class="seg"><button data-act="unit" data-unit="kg" class="${S.unit === 'kg' ? 'on' : ''}">kg</button><button data-act="unit" data-unit="lbs" class="${S.unit === 'lbs' ? 'on' : ''}">lbs</button></div>`;
-
+  return `<div class="seg" role="group" aria-label="Display unit"><button type="button" data-act="unit" data-unit="kg" aria-pressed="${S.unit === 'kg'}" class="${S.unit === 'kg' ? 'on' : ''}">kg</button><button type="button" data-act="unit" data-unit="lbs" aria-pressed="${S.unit === 'lbs'}" class="${S.unit === 'lbs' ? 'on' : ''}">lbs</button></div>`;
 }
-
+function themeSeg() {
+  return `<div class="seg" role="group" aria-label="Theme">${['auto', 'light', 'dark'].map(t => `<button type="button" data-act="theme" data-theme="${t}" aria-pressed="${S.theme === t}" class="${S.theme === t ? 'on' : ''}" style="padding:0 12px">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div>`;
+}
 function authView() {
-
   const login = authMode === 'login';
-
   app.innerHTML = `
-
-  <div class="min-h-screen flex flex-col justify-center px-5 py-10 max-w-md mx-auto fade-in">
-
+  <main class="min-h-screen flex flex-col justify-center px-5 py-10 max-w-md mx-auto fade-in">
+    <div class="mx-auto mb-4 w-16 h-16 rounded-2xl bg-primary text-white flex items-center justify-center" style="box-shadow:0 10px 24px rgba(var(--primary-rgb),.35)"><i data-lucide="dumbbell" style="width:32px;height:32px"></i></div>
     <h1 class="text-4xl font-extrabold text-center text-primary tracking-tight">WeightTracker</h1>
-
     <p class="text-center text-gray-500 mt-2 mb-8">A simple place to keep track of your gym progress.</p>
-
     <div class="card p-5">
-
       <div class="seg w-full mb-5 flex">
-
-        <button data-act="auth-mode" data-mode="login" class="flex-1 ${login ? 'on' : ''}">Log in</button>
-
-        <button data-act="auth-mode" data-mode="signup" class="flex-1 ${!login ? 'on' : ''}">Create account</button>
-
+        <button type="button" data-act="auth-mode" data-mode="login" class="flex-1 ${login ? 'on' : ''}">Log in</button>
+        <button type="button" data-act="auth-mode" data-mode="signup" class="flex-1 ${!login ? 'on' : ''}">Create account</button>
       </div>
-
-      <form id="authForm" data-mode="${authMode}" class="space-y-4">
-
-        <div><label class="lbl">Username</label>
-
-          <input id="aUser" class="input" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" required minlength="3" maxlength="20"></div>
-
-        <div><label class="lbl">Password</label>
-
-          <input id="aPass" type="password" class="input" autocomplete="${login ? 'current-password' : 'new-password'}" required minlength="6"></div>
-
-        <p id="authErr" class="text-sm text-red-600 hidden"></p>
-
+      <form id="authForm" data-mode="${authMode}" class="space-y-4" novalidate>
+        <div><label class="lbl" for="aUser">Username</label>
+          <input id="aUser" class="input" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" required maxlength="20"></div>
+        <div><label class="lbl" for="aPass">Password${login ? '' : ` <span class="font-normal text-gray-400">(min ${MIN_PW} characters)</span>`}</label>
+          <input id="aPass" type="password" class="input" autocomplete="${login ? 'current-password' : 'new-password'}" required></div>
+        <p id="authErr" class="text-sm text-red-600 hidden" role="alert"></p>
         <button id="authBtn" class="btn-primary w-full">${login ? 'Log in' : 'Create account'}</button>
-
       </form>
-
     </div>
-
-  </div>`;
-
+    <p class="text-xs text-gray-500 text-center mt-4">No email needed. Your data is private to your account.</p>
+  </main>`;
 }
-
-function dashboardView() {
-
-  const cards = S.machines.map((m, i) => {
-
-    const list = entriesFor(m.id), last = list[0];
-
+function cardsHtml() {
+  const q = S.q.trim().toLowerCase();
+  const view = S.machines.filter(m => !q || String(m.name).toLowerCase().includes(q))
+    .map(m => ({ m, list: entriesFor(m.id) }))
+    .sort((a, b) => ((b.list[0]?.created) || b.m.created || 0) - ((a.list[0]?.created) || a.m.created || 0));
+  return view.map(({ m, list }, i) => {
+    const last = list[0];
     return `
-
     <article class="card card-in" style="animation-delay:${Math.min(i, 8) * 40}ms">
-
       <div class="relative">
-
-        <img data-act="open" data-id="${m.id}" src="${esc(m.photo)}" alt="${esc(m.name)}" class="w-full aspect-[4/3] object-cover block" />
-
-        <button data-act="edit" data-id="${m.id}" class="icon-btn absolute top-3 right-3" style="background:rgba(255,255,255,.92)" aria-label="Edit machine"><i data-lucide="pencil"></i></button>
-
+        <div data-act="open" data-id="${esc(m.id)}" style="cursor:pointer">${imgTag(m, 'w-full aspect-[4/3] object-cover block')}</div>
+        <button data-act="edit" data-id="${esc(m.id)}" class="icon-btn absolute top-3 right-3" style="background:rgba(255,255,255,.92)" aria-label="Edit ${esc(m.name)}"><i data-lucide="pencil"></i></button>
       </div>
-
       <div class="p-4">
-
         <h3 class="text-lg font-bold truncate">${esc(m.name)}</h3>
-
         <div class="flex items-end justify-between gap-2 mt-1 min-h-[52px]">
-
           ${last ? `<div><div class="text-3xl font-extrabold text-primary leading-tight">${showW(last)}</div>
-
-                    <div class="text-sm text-gray-500">${last.reps ? last.reps + ' reps · ' : ''}${fmtDate(last.date)}</div></div>${chip(trend(list))}`
-
+                    <div class="text-sm text-gray-500">${last.reps ? esc(last.reps) + ' reps · ' : ''}${fmtDate(last.date)}</div></div>${chip(trend(list))}`
                  : `<div class="text-gray-500 text-sm py-3">No entries yet</div>`}
-
         </div>
-
         <div class="grid grid-cols-2 gap-2 mt-3">
-
-          <button data-act="log" data-id="${m.id}" class="btn-primary"><i data-lucide="plus"></i>Add entry</button>
-
-          <button data-act="open" data-id="${m.id}" class="btn-ghost"><i data-lucide="history"></i>History</button>
-
+          <button data-act="log" data-id="${esc(m.id)}" class="btn-primary"><i data-lucide="plus"></i>Add entry</button>
+          <button data-act="open" data-id="${esc(m.id)}" class="btn-ghost"><i data-lucide="history"></i>History</button>
         </div>
-
       </div>
-
     </article>`;
-
-  }).join('');
-
+  }).join('') || `<p class="col-span-full text-center text-gray-500 py-10">No machines match that search.</p>`;
+}
+function dashboardView() {
+  const cards = cardsHtml();
+  const wk = new Date(); wk.setDate(wk.getDate() - 6); wk.setMinutes(wk.getMinutes() - wk.getTimezoneOffset());
+  const wkIso = wk.toISOString().slice(0, 10);
+  const days = new Set(S.entries.filter(e => e.date >= wkIso).map(e => e.date)).size;
   app.innerHTML = `
-
   <header class="topbar"><div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-
-    <a href="#/" class="text-xl font-extrabold text-primary tracking-tight no-underline" aria-label="WeightTracker home">WeightTracker</a>
-
+    <a href="#/" data-act="home" aria-label="WeightTracker – go to Machines" class="no-underline"><h1 class="text-xl font-extrabold text-primary tracking-tight">WeightTracker</h1></a>
     <div class="flex items-center gap-3">
-
-      <a href="#/profile" class="flex items-center gap-2 no-underline text-gray-700 font-semibold text-sm">
-
-        <span class="w-11 h-11 rounded-full overflow-hidden bg-primary-100 text-primary flex items-center justify-center font-bold text-base">${S.profile?.photo ? `<img class="avatar" src="${esc(S.profile.photo)}" alt="Profile photo">` : esc(displayName()[0].toUpperCase())}</span>
-
-      </a>
-
+      <a href="#/profile" aria-label="Profile" class="block no-underline">${avatar(44, 16)}</a>
       <button data-act="add" class="plus-btn" aria-label="Add machine"><i data-lucide="plus"></i></button>
-
     </div>
-
   </div></header>
-
   <main class="max-w-5xl mx-auto px-4 pt-5 pb-28 fade-in">
-
-    <div class="flex items-center justify-between mb-4">
-
-      <div><h2 class="text-2xl font-bold tracking-tight">Your machines</h2><p class="text-sm text-gray-500">${S.machines.length} saved machine${S.machines.length === 1 ? '' : 's'}</p></div>
-
+    <div class="flex items-center justify-between mb-4 gap-3">
+      <div class="min-w-0"><h2 class="text-2xl font-bold break-words">Your machines</h2><p class="text-sm text-gray-500">${S.machines.length} saved machine${S.machines.length === 1 ? '' : 's'} · ${days} workout day${days === 1 ? '' : 's'} this week</p></div>
       ${unitSeg()}
-
     </div>
-
-    ${S.machines.length ? `
-      <div class="mb-4">
-        <label class="sr-only" for="machineSearch">Search machines</label>
-        <div class="relative">
-          <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-          <input id="machineSearch" class="input pl-10" type="search" placeholder="Search your machines..." autocomplete="off" />
-        </div>
-      </div>
-      <p id="machineSearchEmpty" class="hidden text-sm text-gray-500 text-center py-6">No machines match that search.</p>
-      <div id="machineGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${cards}</div>` : `
-
+    ${S.machines.length >= 1 ? `<input id="search" type="search" class="input mb-4" placeholder="Search your machines..." aria-label="Search machines" value="${esc(S.q)}" />` : ''}
+    ${S.machines.length ? `<div id="grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${cards}</div>` : `
       <div class="card p-8 text-center">
-
+        <div class="mx-auto mb-4 w-16 h-16 rounded-2xl bg-primary-100 text-primary flex items-center justify-center"><i data-lucide="dumbbell" style="width:30px;height:30px"></i></div>
         <h3 class="text-xl font-bold">Start your machine list</h3>
-
         <p class="text-gray-500 mt-1 mb-5">Add a machine photo, then save the weights and reps you use.</p>
-
         <button data-act="add" class="btn-primary"><i data-lucide="plus"></i>Add machine</button>
-
       </div>`}
-
   </main>
-
   ${navBar('home')}`;
-
 }
-
 function machineView(id) {
-
   const m = S.machines.find(x => x.id === id);
-
-  if (!m) { location.hash = '#/'; return; }
-
+  if (!m) { location.replace('#/'); return; }
   const list = entriesFor(id), last = list[0];
-
+  const ws = list.map(e => conv(e.weight, e.unit, S.unit));
+  const best = ws.length ? Math.max(...ws) : 0, prIdx = ws.lastIndexOf(best);
+  const since = ws.length > 1 ? round1(ws[0] - ws[ws.length - 1]) : 0;
   const rows = list.map((e, i) => {
-
     const prev = list[i + 1];
-
     let arrow = '';
-
     if (prev) {
-
       const d = round1(conv(e.weight, e.unit, S.unit) - conv(prev.weight, prev.unit, S.unit));
-
       arrow = d > 0 ? `<span class="text-green-600"><i data-lucide="trending-up" style="width:16px;height:16px"></i></span>`
-
             : d < 0 ? `<span class="text-red-600"><i data-lucide="trending-down" style="width:16px;height:16px"></i></span>`
-
             : `<span class="text-gray-400"><i data-lucide="minus" style="width:16px;height:16px"></i></span>`;
-
     }
-
     return `
-
     <div class="grid grid-cols-[1.1fr_1.3fr_.7fr_auto] items-center gap-2 py-3 border-t border-gray-100">
-
-      <div class="text-sm text-gray-600">${fmtDate(e.date, true)}</div>
-
-      <div><div class="font-bold flex items-center gap-1.5">${showW(e)} ${arrow}</div>
-
-        ${e.unit !== S.unit ? `<div class="text-xs text-gray-400">recorded ${num(e.weight)} ${e.unit}</div>` : ''}</div>
-
-      <div class="text-sm text-gray-600">${e.reps ? e.reps + ' reps' : '—'}</div>
-
-      <button data-act="edit-entry" data-id="${e.id}" data-m="${id}" class="icon-btn" aria-label="Edit entry"><i data-lucide="pencil"></i></button>
-
+      <div class="text-sm text-gray-600">${fmtDate(e.date, true)}${e.note ? `<div class="text-xs text-gray-500 break-words">${esc(e.note)}</div>` : ''}</div>
+      <div><div class="font-bold flex items-center gap-1.5">${showW(e)} ${arrow}${i === prIdx && list.length > 1 ? '<span class="chip up" style="padding:2px 8px;font-size:11px">PR</span>' : ''}</div>
+        ${e.unit !== S.unit ? `<div class="text-xs text-gray-500">recorded ${num(e.weight)} ${esc(e.unit)}</div>` : ''}</div>
+      <div class="text-sm text-gray-600">${e.reps ? esc(e.reps) + ' reps' : '—'}</div>
+      <button data-act="edit-entry" data-id="${esc(e.id)}" data-m="${esc(id)}" class="icon-btn" aria-label="Edit entry"><i data-lucide="pencil"></i></button>
     </div>`;
-
   }).join('');
-
   app.innerHTML = `
-
   <header class="topbar"><div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-
     <button data-act="back" class="icon-btn" aria-label="Back"><i data-lucide="chevron-left"></i></button>
-
     <h1 class="text-lg font-bold truncate flex-1 text-center">${esc(m.name)}</h1>
-
-    <button data-act="edit" data-id="${id}" class="icon-btn" aria-label="Edit machine"><i data-lucide="pencil"></i></button>
-
+    <button data-act="edit" data-id="${esc(id)}" class="icon-btn" aria-label="Edit machine"><i data-lucide="pencil"></i></button>
   </div></header>
-
   <main class="max-w-3xl mx-auto px-4 pt-4 pb-28 space-y-4 fade-in">
-
-    <div class="card"><img src="${esc(m.photo)}" alt="${esc(m.name)}" class="w-full max-h-[340px] object-cover block" /></div>
-
+    <div class="card">${imgTag(m, 'w-full max-h-[340px] object-cover block')}</div>
     <div class="card p-5">
-
       <div class="flex items-start justify-between gap-3">
-
         <div><div class="text-sm font-semibold text-gray-500">Latest weight</div>
-
           ${last ? `<div class="text-4xl font-extrabold text-primary">${showW(last)}</div>
-
-                    <div class="text-sm text-gray-500 mt-0.5">${last.reps ? last.reps + ' reps · ' : ''}${fmtDate(last.date, true)}</div>`
-
+                    <div class="text-sm text-gray-500 mt-0.5">${last.reps ? esc(last.reps) + ' reps · ' : ''}${fmtDate(last.date, true)}</div>`
                  : `<div class="text-gray-500 mt-1">No entries yet</div>`}</div>
-
         <div class="flex flex-col items-end gap-2">${unitSeg()}${chip(trend(list))}</div>
-
       </div>
-
-      <button data-act="log" data-id="${id}" class="btn-primary w-full mt-4"><i data-lucide="plus"></i>Add a new entry</button>
-
+      ${list.length > 1 ? `<div class="grid grid-cols-3 gap-2 mt-4 text-center">
+        <div class="rounded-2xl bg-primary-50 p-3"><div class="text-xs font-semibold text-gray-500">Best</div><div class="font-extrabold text-primary">${num(best)} ${S.unit}</div></div>
+        <div class="rounded-2xl bg-primary-50 p-3"><div class="text-xs font-semibold text-gray-500">Logged</div><div class="font-extrabold text-primary">${list.length}×</div></div>
+        <div class="rounded-2xl bg-primary-50 p-3"><div class="text-xs font-semibold text-gray-500">Since start</div><div class="font-extrabold ${since >= 0 ? 'text-green-600' : 'text-red-600'}">${since > 0 ? '+' : ''}${num(since)} ${S.unit}</div></div></div>` : ''}
+      <button data-act="log" data-id="${esc(id)}" class="btn-primary w-full mt-4"><i data-lucide="plus"></i>Add a new entry</button>
     </div>
-
     <div class="card p-5">
-
       <h2 class="font-bold text-lg mb-3">Progress over time</h2>
-
-      ${list.length >= 2 ? `<div class="relative h-60"><canvas id="chart"></canvas></div>`
-
+      ${list.length >= 2 ? `<div id="chart" style="min-height:220px"></div>`
         : `<p class="text-sm text-gray-500 py-6 text-center">Add another entry to see your progress chart.</p>`}
-
     </div>
-
     <div class="card px-5 pt-5 pb-2">
-
       <h2 class="font-bold text-lg mb-2">Recent entries</h2>
-
-      ${list.length ? `<div class="grid grid-cols-[1.1fr_1.3fr_.7fr_auto] gap-2 text-xs font-semibold text-gray-400 uppercase pb-2"><div>Date</div><div>Weight</div><div>Reps</div><div style="width:44px"></div></div>${rows}`
-
+      ${list.length ? `<div class="grid grid-cols-[1.1fr_1.3fr_.7fr_auto] gap-2 text-xs font-semibold text-gray-500 uppercase pb-2"><div>Date</div><div>Weight</div><div>Reps</div><div style="width:44px"></div></div>${rows}`
         : `<p class="text-sm text-gray-500 py-6 text-center">No entries yet.</p>`}
-
     </div>
-
   </main>
-
   ${navBar('home')}`;
-
   if (list.length >= 2) drawChart(list);
-
 }
-
+let chartList = null;
 function drawChart(list) {
-
-  const cv = $('#chart'); if (!cv) return;
-
-  const asc = [...list].reverse(), ctx = cv.getContext('2d');
-
-  const g = ctx.createLinearGradient(0, 0, 0, 240);
-
-  g.addColorStop(0, 'rgba(37,99,235,.28)'); g.addColorStop(1, 'rgba(37,99,235,0)');
-
-  S.chart = new Chart(ctx, {
-
-    type: 'line',
-
-    data: { labels: asc.map(e => fmtDate(e.date)),
-
-      datasets: [{ data: asc.map(e => round1(conv(e.weight, e.unit, S.unit))), borderColor: '#2563EB', backgroundColor: g, fill: true, tension: .3,
-
-        borderWidth: 3, pointRadius: 5, pointHoverRadius: 7, pointBackgroundColor: '#fff', pointBorderColor: '#2563EB', pointBorderWidth: 3 }] },
-
-    options: { responsive: true, maintainAspectRatio: false,
-
-      plugins: { legend: { display: false }, tooltip: { displayColors: false, padding: 10, cornerRadius: 10,
-
-        callbacks: { label: c => { const e = asc[c.dataIndex]; return `${c.parsed.y} ${S.unit}` + (e.reps ? ` × ${e.reps} reps` : ''); } } } },
-
-      scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 5 } },
-
-                y: { grace: '10%', title: { display: true, text: S.unit } } } }
-
-  });
-
+  const box = $('#chart'); if (!box) return;
+  chartList = list;
+  const W = Math.max(260, box.clientWidth || 320), H = 220, L = 42, R = 14, T = 14, B = 30;
+  const asc = [...list].reverse(), v = asc.map(e => round1(conv(e.weight, e.unit, S.unit)));
+  let lo = Math.min(...v), hi = Math.max(...v);
+  const pad = ((hi - lo) || Math.max(hi * .1, 1)) * .15; lo = Math.max(0, lo - pad); hi += pad;
+  const X = i => L + i * (W - L - R) / (asc.length - 1), Y = x => T + (hi - x) * (H - T - B) / (hi - lo);
+  const pts = v.map((x, i) => [X(i), Y(x)]);
+  const line = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
+  const area = `${line}L${pts[pts.length - 1][0].toFixed(1)} ${H - B}L${pts[0][0].toFixed(1)} ${H - B}Z`;
+  const tx = 'font-size:11px;fill:currentColor;opacity:.6';
+  const grid = [0, 1, 2, 3].map(k => { const val = hi - k * (hi - lo) / 3, y = Y(val).toFixed(1);
+    return `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" style="stroke:currentColor;opacity:.12"/><text x="${L - 6}" y="${+y + 4}" text-anchor="end" style="${tx}">${round1(val)}</text>`; }).join('');
+  const step = Math.ceil(asc.length / 5), show = new Set();
+  for (let i = asc.length - 1; i >= 0; i -= step) show.add(i);
+  const xl = asc.map((e, i) => show.has(i) ? `<text x="${X(i).toFixed(1)}" y="${H - 8}" text-anchor="${i === asc.length - 1 ? 'end' : i === 0 ? 'start' : 'middle'}" style="${tx}">${fmtDate(e.date)}</text>` : '').join('');
+  const dots = pts.map((q, i) => { const e = asc[i];
+    return `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="5" style="fill:var(--card-bg);stroke:var(--primary);stroke-width:3"><title>${fmtDate(e.date, true)}: ${v[i]} ${S.unit}${e.reps ? ' × ' + esc(e.reps) + ' reps' : ''}</title></circle>`; }).join('');
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Weight progress chart" style="display:block"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--primary);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--primary);stop-opacity:0"/></linearGradient></defs>${grid}<path d="${area}" style="fill:url(#cg)"/><path d="${line}" style="fill:none;stroke:var(--primary);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>${dots}${xl}</svg>`;
 }
-
+let resizeT; window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if ($('#chart') && chartList) drawChart(chartList); }, 200); });
 function profileView() {
+  const photo = safePhoto(S.profile?.photo);
   app.innerHTML = `
-
   <header class="topbar"><div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between">
-    <a href="#/" class="text-xl font-extrabold text-primary tracking-tight no-underline" aria-label="WeightTracker home">WeightTracker</a>
+    <a href="#/" data-act="home" class="text-xl font-extrabold text-primary tracking-tight no-underline" aria-label="WeightTracker – go to Machines">WeightTracker</a>
     <span class="text-sm font-semibold text-gray-500">Account</span>
   </div></header>
   <main class="max-w-3xl mx-auto px-4 pt-5 pb-28 space-y-4 fade-in">
     <div class="card p-6 text-center">
-      <div class="profile-avatar">${S.profile?.photo ? `<img class="avatar" src="${esc(S.profile.photo)}" alt="Profile photo">` : esc(displayName()[0].toUpperCase())}</div>
-      <h2 class="text-2xl font-bold mt-3">${esc(displayName())}</h2>
+      <div class="profile-avatar">${photo ? `<img class="avatar" src="${photo}" alt="Profile photo">` : esc(initial())}</div>
+      <h2 class="text-2xl font-bold mt-3 break-words">${esc(displayName())}</h2>
       <p class="text-sm text-gray-500">Username: <b>${esc(loginName())}</b></p>
       <p class="text-sm text-gray-500 mt-1">${S.machines.length} machine${S.machines.length === 1 ? '' : 's'} · ${S.entries.length} saved entr${S.entries.length === 1 ? 'y' : 'ies'}</p>
-      <input id="avatarInput" type="file" accept="image/*" hidden />
+      <input id="inAvatar" type="file" accept="image/*" hidden />
       <div class="grid grid-cols-2 gap-2 mt-5">
-        <button data-act="change-avatar" class="btn-primary"><i data-lucide="camera"></i>Change photo</button>
-        <button data-act="remove-avatar" class="btn-ghost" ${S.profile?.photo ? '' : 'disabled'}><i data-lucide="user-round"></i>Remove photo</button>
+        <button data-act="avatar" class="btn-primary"><i data-lucide="camera"></i>Change photo</button>
+        <button data-act="avatar-remove" class="btn-ghost" ${photo ? '' : 'disabled'}><i data-lucide="user-round"></i>Remove photo</button>
       </div>
     </div>
-
     <form id="nameForm" class="card p-5 space-y-3">
       <div><p class="section-kicker">Personal details</p><h3 class="font-bold text-lg mt-1">Display name</h3></div>
       <p class="text-sm text-gray-500">Choose the name shown on your profile.</p>
-      <input id="pName" class="input" value="${esc(displayName())}" required minlength="1" maxlength="30" placeholder="Your display name" />
+      <input id="pName" class="input" aria-label="Display name" value="${esc(displayName())}" required maxlength="30" autocomplete="nickname" placeholder="Your display name" />
       <button class="btn-primary w-full">Save display name</button>
     </form>
-
+    <div class="card p-5 space-y-4">
+      <div><p class="section-kicker">Appearance</p><h3 class="font-bold text-lg mt-1">Theme &amp; color</h3></div>
+      <div class="flex items-center justify-between gap-3"><span class="text-sm text-gray-500">Mode</span>${themeSeg()}</div>
+      <div class="flex items-center justify-between gap-3"><span class="text-sm text-gray-500">Accent</span>
+        <div class="flex gap-3" role="group" aria-label="Accent color">${ACCENT_KEYS.map(k => `<button type="button" data-act="accent" data-accent="${k}" aria-label="${k}" aria-pressed="${S.accent === k}" class="swatch ${S.accent === k ? 'on' : ''}" style="background:${ACCENTS[k]};color:${ACCENTS[k]}"></button>`).join('')}</div></div>
+      <div class="flex items-center justify-between gap-3"><div><h3 class="font-bold">Weight units</h3><p class="text-sm text-gray-500">How weights appear in the app.</p></div>${unitSeg()}</div>
+    </div>
     <form id="passForm" class="card p-5 space-y-3">
       <div><p class="section-kicker">Security</p><h3 class="font-bold text-lg mt-1">Change password</h3></div>
-      <input id="pCur" type="password" class="input" placeholder="Current password" autocomplete="current-password" required />
-      <input id="pPass" type="password" class="input" placeholder="New password (at least 6 characters)" autocomplete="new-password" required minlength="6" />
+      <input id="pCur" type="password" class="input" placeholder="Current password" aria-label="Current password" autocomplete="current-password" required />
+      <input id="pPass" type="password" class="input" placeholder="New password (at least ${MIN_PW} characters)" aria-label="New password" autocomplete="new-password" required />
       <button class="btn-primary w-full">Update password</button>
     </form>
-
-    <div class="card p-5 flex items-center justify-between gap-3">
-      <div><h3 class="font-bold">Weight units</h3><p class="text-sm text-gray-500 mt-1">Choose how weights appear in the app.</p></div>
-      ${unitSeg()}
+    <div class="card p-5 space-y-3">
+      <div><p class="section-kicker">Your data</p><h3 class="font-bold text-lg mt-1">Export</h3><p class="text-sm text-gray-500 mt-1">Download all your weights as a spreadsheet (CSV).</p></div>
+      <button data-act="export" class="btn-ghost w-full"><i data-lucide="download"></i>Export weights</button>
     </div>
-
     <div class="card p-5 space-y-3">
       <div><p class="section-kicker">Session</p><h3 class="font-bold text-lg mt-1">Sign out</h3><p class="text-sm text-gray-500 mt-1">You can sign back in whenever you need.</p></div>
       <button data-act="logout" class="btn-ghost w-full"><i data-lucide="log-out"></i>Log out</button>
     </div>
-
-    <div class="card p-5 border border-red-100 space-y-3">
+    <div class="card del-card p-5 space-y-3">
       <div><p class="section-kicker text-red-600">Permanent action</p><h3 class="font-bold text-lg mt-1 text-red-700">Delete account</h3>
       <p class="text-sm text-gray-500 mt-1">Permanently removes your account, machine photos, and saved entries. This cannot be undone.</p></div>
       <button data-act="delete-account" class="btn-danger w-full"><i data-lucide="trash-2"></i>Delete my account</button>
@@ -880,479 +657,304 @@ function profileView() {
   </main>
   ${navBar('profile')}`;
 }
+function errorView() {
+  app.innerHTML = `<div class="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center">
+    <p class="font-semibold text-gray-700">We couldn't load your data. Check your connection, or your Firestore rules.</p>
+    <button data-act="reload" class="btn-primary">Reload</button>
+    <button data-act="logout" class="btn-ghost">Log out</button></div>`;
+}
 function render() {
-
-  if (S.chart) { S.chart.destroy(); S.chart = null; }
-
-  if (!S.authReady || (S.user && !loaded())) {
-
-    app.innerHTML = `<div class="min-h-screen flex items-center justify-center text-gray-500 font-semibold">Getting your tracker ready…</div>`; return;
-
+  try {
+    if (S.chart) { S.chart.destroy(); S.chart = null; }
+    if (!S.authReady || (S.user && !loaded() && !S.err)) {
+      app.innerHTML = `<div class="min-h-screen flex flex-col items-center justify-center gap-3 text-gray-500 font-semibold"><span class="spin dark" style="width:32px;height:32px"></span>Getting your tracker ready…</div>`; return;
+    }
+    if (!S.user) { authView(); icons(); return; }
+    if (S.err && !loaded()) { errorView(); icons(); return; }
+    const parts = (location.hash.slice(1) || '/').split('/').filter(Boolean);
+    if (parts[0] === 'machine' && parts[1]) machineView(decodeURIComponent(parts[1]));
+    else if (parts[0] === 'profile') profileView();
+    else dashboardView();
+    icons();
+  } catch (e) {
+    console.error(e);
+    app.innerHTML = `<div class="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center"><p class="font-semibold text-gray-700">Something went wrong.</p><button data-act="reload" class="btn-primary">Reload</button></div>`;
   }
-
-  if (!S.user) { authView(); icons(); return; }
-
-  const parts = (location.hash.slice(1) || '/').split('/').filter(Boolean);
-
-  if (parts[0] === 'machine') machineView(parts[1]);
-
-  else if (parts[0] === 'profile') profileView();
-
-  else dashboardView();
-
-  icons();
-
 }
 
 /* ---------- machine sheet (add / edit) ---------- */
-
 function machineSheet(machine) {
-
-  const editing = !!machine; let file = null;
-
+  const editing = !!machine; let file = null, prevUrl = null;
   openSheet(`
-
     <div class="flex items-center justify-between mb-4">
-
       <h2 class="text-xl font-bold">${editing ? 'Edit machine' : 'Add machine'}</h2>
-
       <button data-close class="icon-btn" aria-label="Close"><i data-lucide="x"></i></button>
-
     </div>
-
-    <label class="lbl">Machine name</label>
-
+    <label class="lbl" for="mName">Machine name</label>
     <input id="mName" class="input" maxlength="60" placeholder="e.g. Chest Press" value="${esc(machine?.name || '')}" />
-
-    <label class="lbl mt-4">Photo <span class="text-red-500">*</span></label>
-
-    <div id="mPrev" class="preview ${editing ? 'has' : ''}">${editing ? `<img src="${esc(machine.photo)}" alt="Machine photo">` : 'A photo is required.<br>Take one or choose from your library.'}</div>
-
+    <label class="lbl mt-4">Photo ${editing ? '' : '<span class="text-red-500">*</span>'}</label>
+    <div id="mPrev" class="preview ${editing && safePhoto(machine.photo) ? 'has' : ''}">${editing && safePhoto(machine.photo) ? `<img src="${safePhoto(machine.photo)}" alt="Machine photo">` : 'A photo is required.<br>Take one or choose from your library.'}</div>
     <div class="grid grid-cols-2 gap-3 mt-3">
-
       <button type="button" id="btnCam" class="btn-ghost"><i data-lucide="camera"></i>Take Photo</button>
-
-      <button type="button" id="btnLib" class="btn-ghost"><i data-lucide="image"></i>Choose from Library</button>
-
+      <button type="button" id="btnLib" class="btn-ghost"><i data-lucide="image"></i>Library</button>
     </div>
-
     <input id="inCam" type="file" accept="image/*" capture="environment" hidden />
-
     <input id="inLib" type="file" accept="image/*" hidden />
-
     <button id="mSave" class="btn-primary w-full mt-5">${editing ? 'Save changes' : 'Add machine'}</button>
-
     ${editing ? `<button id="mDel" class="btn-danger w-full mt-3"><i data-lucide="trash-2"></i>Delete machine</button>` : ''}
-
   `, sh => {
-
     const prev = $('#mPrev', sh);
-
     const pick = inp => inp.addEventListener('change', () => {
-
-      const f = inp.files[0]; if (!f) return;
-
-      if (!f.type.startsWith('image/')) { toast('Please choose an image file', true); return; }
-
+      const f = inp.files && inp.files[0]; if (!f) return;
+      if (!f.type.startsWith('image/')) { toast('Please choose an image file', true); inp.value = ''; return; }
       file = f;
-
-      prev.className = 'preview has'; prev.innerHTML = `<img src="${URL.createObjectURL(f)}" alt="Preview">`;
-
+      if (prevUrl) URL.revokeObjectURL(prevUrl);
+      prevUrl = URL.createObjectURL(f);
+      prev.className = 'preview has'; prev.innerHTML = `<img src="${prevUrl}" alt="Preview">`;
       inp.value = '';
-
     });
-
     pick($('#inCam', sh)); pick($('#inLib', sh));
-
     $('#btnCam', sh).onclick = () => $('#inCam', sh).click();
-
     $('#btnLib', sh).onclick = () => $('#inLib', sh).click();
-
-    $('#mSave', sh).onclick = async e => {
-
-      const name = $('#mName', sh).value.trim();
-
+    const save = async () => {
+      const btn = $('#mSave', sh), name = $('#mName', sh).value.trim();
+      if (btn.disabled) return;
       if (!name) { toast('Enter a machine name', true); $('#mName', sh).focus(); return; }
-
       if (!editing && !file) { prev.classList.add('err'); toast('A photo is required', true); return; }
-
-      const btn = e.currentTarget; setBusy(btn, true);
-
+      setBusy(btn, true);
       try { await saveMachine(machine, name, file); closeSheet(); toast(editing ? 'Machine updated' : 'Machine added'); }
-
       catch (err) { console.error(err); toast(err.message || 'Could not save', true); setBusy(btn, false); }
-
     };
-
+    $('#mSave', sh).onclick = save;
+    $('#mName', sh).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
     if (editing) $('#mDel', sh).onclick = () => confirmSheet({
-
       title: 'Delete this machine?', text: 'The machine, its photo and all its weight history will be permanently deleted.', label: 'Delete',
-
       onConfirm: async () => {
-
-        const ids = S.entries.filter(x => x.machineId === machine.id).map(x => x.id);
-
-        for (let i = 0; i < ids.length; i += 400) {
-
-          const b = writeBatch(db);
-
-          ids.slice(i, i + 400).forEach(id => b.delete(doc(db, 'users', uid(), 'entries', id)));
-
-          await b.commit();
-
-        }
-
-        await deleteDoc(doc(db, 'users', uid(), 'machines', machine.id));
-
+        await batchDelete([
+          ...S.entries.filter(x => x.machineId === machine.id).map(x => doc(db, 'users', uid(), 'entries', x.id)),
+          doc(db, 'users', uid(), 'machines', machine.id)
+        ]);
         if (location.hash.startsWith('#/machine')) location.hash = '#/';
-
         toast('Machine deleted');
-
       }
-
     });
-
   });
-
 }
-
 async function saveMachine(machine, name, file) {
-
   const photo = file ? await photoToDataUrl(file) : null;
-
   if (machine) {
-
     const patch = { name }; if (photo) patch.photo = photo;
-
     await updateDoc(doc(db, 'users', uid(), 'machines', machine.id), patch);
-
   } else {
-
     await addDoc(machinesCol(), { name, photo, created: Date.now() });
-
   }
-
 }
 
 /* ---------- entry sheet (add / edit weight) ---------- */
-
 function entrySheet(machineId, entry) {
-
   const m = S.machines.find(x => x.id === machineId); if (!m) return;
-
-  const editing = !!entry; let u = entry?.unit || S.lastUnit || S.unit;
-
+  const editing = !!entry; const base = entry || entriesFor(machineId)[0]; let u = validUnit(base?.unit) || S.lastUnit || S.unit;
   openSheet(`
-
     <div class="flex items-center justify-between mb-4">
-
       <div><h2 class="text-xl font-bold">${editing ? 'Edit entry' : 'Log weight'}</h2><p class="text-sm text-gray-500">${esc(m.name)}</p></div>
-
       <button data-close class="icon-btn" aria-label="Close"><i data-lucide="x"></i></button>
-
     </div>
-
     <div class="grid grid-cols-[1fr_auto] gap-3 items-end">
-
-      <div><label class="lbl">Weight</label>
-
-        <input id="eW" class="input" style="font-size:24px;font-weight:700" type="number" inputmode="decimal" step="any" min="0" placeholder="0" value="${editing ? entry.weight : ''}" /></div>
-
+      <div><label class="lbl" for="eW">Weight</label>
+        <input id="eW" class="input" style="font-size:24px;font-weight:700" type="number" inputmode="decimal" step="any" min="0" max="5000" placeholder="0" value="${base ? esc(base.weight) : ''}" /></div>
       <div class="seg" id="eU"><button type="button" data-u="kg" class="${u === 'kg' ? 'on' : ''}">kg</button><button type="button" data-u="lbs" class="${u === 'lbs' ? 'on' : ''}">lbs</button></div>
-
     </div>
-
+    <div class="grid grid-cols-4 gap-2 mt-2" id="eStep">${[-5, -2.5, 2.5, 5].map(d => `<button type="button" data-d="${d}" class="btn-ghost" style="min-height:44px;padding:0 6px">${d > 0 ? '+' : '−'}${Math.abs(d)}</button>`).join('')}</div>
     <div class="grid grid-cols-2 gap-3 mt-4">
-
-      <div><label class="lbl">Reps <span class="font-normal text-gray-400">(optional)</span></label>
-
-        <input id="eR" class="input" type="number" inputmode="numeric" step="1" min="1" placeholder="—" value="${editing && entry.reps ? entry.reps : ''}" /></div>
-
-      <div><label class="lbl">Date</label><input id="eD" class="input" type="date" value="${editing ? entry.date : today()}" /></div>
-
+      <div><label class="lbl" for="eR">Reps <span class="font-normal text-gray-400">(optional)</span></label>
+        <input id="eR" class="input" type="number" inputmode="numeric" step="1" min="1" max="1000" placeholder="—" value="${base && base.reps ? esc(base.reps) : ''}" /></div>
+      <div><label class="lbl" for="eD">Date</label><input id="eD" class="input" type="date" max="${today()}" value="${editing ? esc(entry.date) : today()}" /></div>
     </div>
-
+    <div class="mt-4"><label class="lbl" for="eN">Note <span class="font-normal text-gray-400">(optional)</span></label>
+      <input id="eN" class="input" maxlength="120" placeholder="e.g. seat 4, felt easy" value="${entry && entry.note ? esc(entry.note) : ''}" /></div>
     <button id="eSave" class="btn-primary w-full mt-5">${editing ? 'Save changes' : 'Save weight'}</button>
-
     ${editing ? `<button id="eDel" class="btn-danger w-full mt-3"><i data-lucide="trash-2"></i>Delete entry</button>` : ''}
-
   `, sh => {
-
     sh.querySelectorAll('#eU button').forEach(b => b.onclick = () => {
-
       u = b.dataset.u; sh.querySelectorAll('#eU button').forEach(x => x.classList.toggle('on', x === b));
-
     });
-
-    if (!editing) setTimeout(() => $('#eW', sh).focus(), 350);
-
+    if (!editing) setTimeout(() => { const w = $('#eW', sh); if (w) { w.focus(); try { w.select(); } catch {} } }, 350);
+    sh.querySelectorAll('#eStep button').forEach(b => b.onclick = () => {
+      const el = $('#eW', sh); el.value = String(Math.max(0, round1((parseFloat(el.value) || 0) + Number(b.dataset.d))));
+    });
+    sh.querySelectorAll('input').forEach(i => i.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('#eSave', sh).click(); } }));
     $('#eSave', sh).onclick = async ev => {
-
       const w = parseFloat($('#eW', sh).value), rs = $('#eR', sh).value.trim(), date = $('#eD', sh).value;
-
-      const reps = rs === '' ? null : parseInt(rs, 10);
-
-      if (isNaN(w) || w < 0) { toast('Enter a weight', true); return; }
-
-      if (reps !== null && !(reps > 0)) { toast('Reps must be 1 or more (or leave empty)', true); return; }
-
-      if (!date) { toast('Choose a date', true); return; }
-
+      const reps = rs === '' ? null : Number(rs);
+      if (!isFinite(w) || w <= 0 || w > 5000) { toast('Enter a weight between 0 and 5000', true); return; }
+      if (reps !== null && !(Number.isInteger(reps) && reps >= 1 && reps <= 1000)) { toast('Reps must be a whole number 1–1000 (or leave empty)', true); return; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(new Date(date + 'T00:00:00'))) { toast('Choose a valid date', true); return; }
+      if (date > today()) { toast('Date can’t be in the future', true); return; }
       const btn = ev.currentTarget; setBusy(btn, true);
-
       try {
-
-        const payload = { weight: w, unit: u, reps, date };
-
+        const note = $('#eN', sh).value.trim().slice(0, 120);
+        const payload = { weight: w, unit: u, reps, date, note };
         if (editing) await updateDoc(doc(db, 'users', uid(), 'entries', entry.id), payload);
-
         else await addDoc(entriesCol(), { machineId, ...payload, created: Date.now() });
-
-        S.lastUnit = u; localStorage.setItem('wt_last_unit', u);
-
+        S.lastUnit = u; store.set('wt_last_unit', u);
+        try { navigator.vibrate && navigator.vibrate(15); } catch {}
         closeSheet(); toast(editing ? 'Entry updated' : 'Weight saved');
-
       } catch (err) { console.error(err); toast(err.message || 'Could not save', true); setBusy(btn, false); }
-
     };
-
     if (editing) $('#eDel', sh).onclick = () => confirmSheet({
-
       title: 'Delete this entry?', text: 'This weight record will be permanently deleted.', label: 'Delete',
-
       onConfirm: async () => { await deleteDoc(doc(db, 'users', uid(), 'entries', entry.id)); toast('Entry deleted'); }
-
     });
-
   });
-
 }
 
-async function deleteAccount() {
-  confirmSheet({
-    title: 'Delete your account?',
-    text: 'Your account, profile photo, machines, and all saved weight entries will be permanently deleted. This cannot be undone.',
-    label: 'Continue to delete',
-    onConfirm: async () => {
-      const password = prompt('For security, enter your current password to permanently delete your account:');
-      if (!password) throw new Error('Account deletion cancelled.');
-      await reauthenticateWithCredential(S.user, EmailAuthProvider.credential(S.user.email, password));
-
-      const collections = [
-        collection(db, 'users', uid(), 'entries'),
-        collection(db, 'users', uid(), 'machines')
-      ];
-      for (const col of collections) {
-        const items = col.path.endsWith('/entries') ? S.entries : S.machines;
-        for (let i = 0; i < items.length; i += 400) {
-          const batch = writeBatch(db);
-          items.slice(i, i + 400).forEach(item => batch.delete(doc(db, col.path, item.id)));
-          await batch.commit();
-        }
-      }
-      await deleteDoc(profileDoc());
-      await deleteUser(S.user);
-      location.hash = '#/';
-      toast('Your account has been deleted');
-    }
-  });
+/* ---------- privacy: export + account deletion ---------- */
+function exportCsv() {
+  const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
+  const names = Object.fromEntries(S.machines.map(m => [m.id, m.name]));
+  const rows = [['Machine', 'Date', 'Weight', 'Unit', 'Reps', 'Note']];
+  [...S.entries].sort((a, b) => String(a.date).localeCompare(String(b.date)))
+    .forEach(e => rows.push([names[e.machineId] || '(deleted machine)', e.date, e.weight, e.unit, e.reps ?? '', e.note ?? '']));
+  const blob = new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = `weighttracker-${today()}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+async function wipeAccount(password) {
+  const u = auth.currentUser;
+  await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, password));
+  await batchDelete([
+    ...S.entries.map(e => doc(db, 'users', u.uid, 'entries', e.id)),
+    ...S.machines.map(m => doc(db, 'users', u.uid, 'machines', m.id)),
+    doc(db, 'users', u.uid)
+  ]);
+  detach();
+  await deleteUser(u);
+  toast('Account deleted');
 }
 
 /* ---------- auth ---------- */
-
 function authMsg(ex) {
-
-  switch (ex.code) {
-
+  switch (ex && ex.code) {
     case 'auth/email-already-in-use': return 'That username is already taken.';
-
     case 'auth/invalid-credential': case 'auth/user-not-found': case 'auth/wrong-password': case 'auth/invalid-email': return 'Wrong username or password.';
-
-    case 'auth/weak-password': return 'Password must be at least 6 characters.';
-
+    case 'auth/weak-password': return `Password must be at least ${MIN_PW} characters.`;
     case 'auth/too-many-requests': return 'Too many attempts. Wait a moment and try again.';
-
     case 'auth/network-request-failed': return 'Network error. Check your connection.';
-
+    case 'auth/requires-recent-login': return 'Please log in again, then retry.';
     case 'auth/operation-not-allowed': return 'Email/Password sign-in is not enabled in Firebase Authentication.';
-
     case 'permission-denied': return 'Permission denied. Check your Firestore rules.';
-
-    default: return ex.message || 'Something went wrong.';
-
+    default: return (ex && ex.message) || 'Something went wrong.';
   }
-
 }
-
+let fails = 0, lockUntil = 0;
 async function handleAuth(form) {
-
   const mode = form.dataset.mode, username = $('#aUser').value.trim(), password = $('#aPass').value;
-
   const err = $('#authErr'), btn = $('#authBtn');
-
   const fail = m => { err.textContent = m; err.classList.remove('hidden'); };
-
   err.classList.add('hidden');
-
+  if (Date.now() < lockUntil) return fail(`Too many attempts. Try again in ${Math.ceil((lockUntil - Date.now()) / 1000)}s.`);
   if (!USERNAME_RE.test(username)) return fail('Username: 3–20 characters (letters, numbers, . _ -).');
-
-  if (password.length < 6) return fail('Password must be at least 6 characters.');
-
+  if (mode === 'signup' && password.length < MIN_PW) return fail(`Password must be at least ${MIN_PW} characters.`);
+  if (!password) return fail('Enter your password.');
   setBusy(btn, true);
-
   try {
-
     const email = mkEmail(username);
-
     if (mode === 'login') await signInWithEmailAndPassword(auth, email, password);
-
     else {
-
       const cred = await createUserWithEmailAndPassword(auth, email, password);
-
       await setDoc(doc(db, 'users', cred.user.uid), { username, displayName: username, created: Date.now() });
-
     }
-
-  } catch (ex) { console.error(ex); fail(authMsg(ex)); setBusy(btn, false); }
-
+  } catch (ex) { console.error(ex); if (mode === 'login' && ++fails >= 5) { lockUntil = Date.now() + 30000; fails = 0; } fail(authMsg(ex)); setBusy(btn, false); }
 }
 
 onAuthStateChanged(auth, user => {
-
   S.authReady = true;
-
   if (user) {
-
     const changed = S.user?.uid !== user.uid;
-
     S.user = user;
-
     if (changed) { S.profile = null; S.machines = []; S.entries = []; attach(user.uid); }
-
   } else {
-
-    detach(); S.user = null; S.profile = null; S.machines = []; S.entries = [];
-
+    detach(); S.user = null; S.profile = null; S.machines = []; S.entries = []; S.err = false; S.q = '';
+    closeSheet();
   }
-
   render();
-
-});
+}, e => { console.error(e); S.authReady = true; render(); });
 
 /* ---------- events ---------- */
-
-app.addEventListener('input', e => {
-  if (e.target.id !== 'machineSearch') return;
-  const query = e.target.value.trim().toLocaleLowerCase();
-  const cards = [...document.querySelectorAll('#machineGrid article')];
-  let visible = 0;
-  cards.forEach(card => {
-    const name = card.querySelector('h3')?.textContent?.toLocaleLowerCase() || '';
-    const match = name.includes(query);
-    card.classList.toggle('hidden', !match);
-    if (match) visible++;
-  });
-  $('#machineSearchEmpty')?.classList.toggle('hidden', visible !== 0);
-});
-
 app.addEventListener('click', async e => {
-
   const el = e.target.closest('[data-act]'); if (!el) return;
-
   const { act, id } = el.dataset;
-
-  if (act === 'auth-mode') { authMode = el.dataset.mode; authView(); }
-
+  if (act === 'auth-mode') { const u = $('#aUser')?.value || ''; authMode = el.dataset.mode; authView(); $('#aUser').value = u; }
   else if (act === 'add') machineSheet();
-
-  else if (act === 'edit') machineSheet(S.machines.find(x => x.id === id));
-
-  else if (act === 'open') location.hash = '#/machine/' + id;
-
+  else if (act === 'edit') { const m = S.machines.find(x => x.id === id); m && machineSheet(m); }
+  else if (act === 'open') location.hash = '#/machine/' + encodeURIComponent(id);
   else if (act === 'log') entrySheet(id);
-
   else if (act === 'back') location.hash = '#/';
-
-  else if (act === 'unit') { S.unit = el.dataset.unit; localStorage.setItem('wt_unit', S.unit); render(); }
-
-  else if (act === 'edit-entry') entrySheet(el.dataset.m, S.entries.find(x => x.id === id));
-
-  else if (act === 'logout') { await signOut(auth); location.hash = '#/'; }
-  else if (act === 'change-avatar') { $('#avatarInput')?.click(); }
-  else if (act === 'remove-avatar') {
-    try { await setDoc(profileDoc(), { photo: null }, { merge: true }); toast('Profile photo removed'); }
-    catch (err) { toast(authMsg(err), true); }
-  }
-  else if (act === 'delete-account') { deleteAccount(); }
-
-});
-
-app.addEventListener('change', async e => {
-  if (e.target.id !== 'avatarInput' || !e.target.files?.[0]) return;
-  const file = e.target.files[0];
-  if (!file.type.startsWith('image/')) { toast('Choose an image file', true); return; }
-  try {
-    const photo = await photoToDataUrl(file);
-    await setDoc(profileDoc(), { photo }, { merge: true });
-    toast('Profile photo updated');
-  } catch (err) {
-    toast(err.message || 'Could not update photo', true);
-  } finally {
-    e.target.value = '';
-  }
+  else if (act === 'unit') { S.unit = validUnit(el.dataset.unit) || 'kg'; store.set('wt_unit', S.unit); render(); }
+  else if (act === 'edit-entry') { const en = S.entries.find(x => x.id === id); en && entrySheet(el.dataset.m, en); }
+  else if (act === 'export') { try { exportCsv(); } catch (ex) { toast('Could not export', true); } }
+  else if (act === 'reload') location.reload();
+  else if (act === 'home') { if (!location.hash || location.hash === '#/') { S.q = ''; window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+  else if (act === 'theme') { S.theme = el.dataset.theme; store.set('wt_theme', S.theme); applyTheme(); render(); }
+  else if (act === 'accent') { if (ACCENT_KEYS.includes(el.dataset.accent)) { S.accent = el.dataset.accent; store.set('wt_accent', S.accent); applyTheme(); render(); } }
+  else if (act === 'avatar') $('#inAvatar')?.click();
+  else if (act === 'avatar-remove') { try { await setDoc(profileDoc(), { photo: null }, { merge: true }); toast('Photo removed'); } catch (ex) { toast(authMsg(ex), true); } }
+  else if (act === 'delete-account') confirmSheet({
+    title: 'Delete your account?', label: 'Delete forever', password: true,
+    text: 'This permanently erases your account, machines, photos and all weight history. It cannot be undone. Enter your password to confirm.',
+    onConfirm: pw => wipeAccount(pw)
+  });
+  else if (act === 'logout') { try { await signOut(auth); } catch (ex) { toast(authMsg(ex), true); } location.hash = '#/'; }
 });
 
 app.addEventListener('submit', async e => {
-
   e.preventDefault();
-
   const f = e.target;
-
   if (f.id === 'authForm') handleAuth(f);
-
   else if (f.id === 'nameForm') {
-
     const name = $('#pName').value.trim(), btn = f.querySelector('button');
-
     if (!name || name.length > 30) return toast('Name must be 1–30 characters', true);
-
     setBusy(btn, true);
-
     try { await setDoc(profileDoc(), { displayName: name }, { merge: true }); toast('Name updated'); }
-
     catch (ex) { toast(authMsg(ex), true); }
-
     setBusy(btn, false);
-
   } else if (f.id === 'passForm') {
-
     const cur = $('#pCur').value, p = $('#pPass').value, btn = f.querySelector('button');
-
+    if (p.length < MIN_PW) return toast(`New password must be at least ${MIN_PW} characters`, true);
     setBusy(btn, true);
-
     try {
-
       await reauthenticateWithCredential(S.user, EmailAuthProvider.credential(S.user.email, cur));
-
       await updatePassword(S.user, p);
-
       $('#pCur').value = ''; $('#pPass').value = ''; toast('Password updated');
-
     } catch (ex) { toast(authMsg(ex), true); }
-
     setBusy(btn, false);
-
   }
-
 });
 
-window.addEventListener('hashchange', () => { window.scrollTo(0, 0); render(); });
-
+app.addEventListener('input', e => {
+  if (e.target.id === 'search') { S.q = e.target.value; const g = $('#grid'); if (g) { g.innerHTML = cardsHtml(); icons(); } }
+});
+app.addEventListener('change', async e => {
+  if (e.target.id !== 'inAvatar') return;
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  if (!f.type.startsWith('image/')) return toast('Please choose an image file', true);
+  try { await setDoc(profileDoc(), { photo: await avatarToDataUrl(f) }, { merge: true }); toast('Profile picture updated'); }
+  catch (ex) { toast(ex.message || 'Could not update picture', true); }
+});
+window.addEventListener('hashchange', () => { closeSheet(); window.scrollTo(0, 0); render(); });
+applyTheme();
 render();
-
 </script>
-
+<script>
+// Fallback if the Firebase module could not be downloaded (offline / blocked network)
+setTimeout(function () {
+  if (!window.__wtReady) document.getElementById('app').innerHTML =
+    '<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font-family:sans-serif">' +
+    '<p style="font-weight:600;color:#374151">WeightTracker couldn’t load. Check your connection and try again.</p>' +
+    '<button onclick="location.reload()" style="min-height:48px;padding:0 24px;border:0;border-radius:14px;background:#2563EB;color:#fff;font-size:16px;font-weight:600">Reload</button></div>';
+}, 15000);
+</script>
 </body>
-
 </html>
